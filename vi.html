@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn firmware – cài đặt thiết bị Olli</title>
+<style>
+:root {
+  --bg: #ffffff; --bg2: #f6f7f9; --bg3: #eef0f3; --fg: #1d2129; --fg2: #555e6b; --line: #e2e5ea;
+  --accent: #3367d6; --accent-bg: #eaf0fd; --code-bg: #f4f5f7; --kw: #a626a4; --ty: #0f7b6c; --str: #a3541b; --cm: #8a919c;
+  --ok: #1a7f37; --warn: #9a6700; --warn-bg: #fff8e1; --err: #c62828;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191d; --bg2: #1e2126; --bg3: #262a30; --fg: #e4e6ea; --fg2: #a2a9b4; --line: #31353c;
+    --accent: #7ea6ff; --accent-bg: #23304a; --code-bg: #1f2227; --kw: #d595d4; --ty: #5fc4b3; --str: #e0a46c; --cm: #7d8590;
+    --ok: #57c26f; --warn: #e3b341; --warn-bg: #2e2716; --err: #ff7b72;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--sans); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre { font-family: var(--mono); font-size: 13px; }
+:not(pre) > code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 12px 0; position: relative; }
+pre .copy { position: absolute; top: 6px; right: 6px; font: 12px var(--sans); background: var(--bg); color: var(--fg2); border: 1px solid var(--line); border-radius: 5px; padding: 2px 8px; cursor: pointer; opacity: 0; transition: opacity .15s; }
+pre:hover .copy { opacity: 1; }
+.k { color: var(--kw); } .t { color: var(--ty); } .s { color: var(--str); } .c { color: var(--cm); font-style: italic; }
+
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+nav.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: var(--bg2); padding: 20px 14px 40px; }
+nav.side .brand { font-weight: 600; font-size: 15px; margin: 0 6px 4px; }
+nav.side .ver { color: var(--fg2); font-size: 12px; margin: 0 6px 14px; }
+nav.side .lang { display: flex; gap: 4px; margin: 0 6px 12px; }
+nav.side .lang a { padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg2); }
+nav.side .lang a.on { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+nav.side input { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px var(--sans); margin-bottom: 12px; }
+nav.side .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg2); margin: 16px 6px 4px; font-weight: 600; }
+nav.side a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--fg); font-size: 13.5px; }
+nav.side a.sub { padding-left: 20px; font-family: var(--mono); font-size: 12.5px; color: var(--fg2); }
+nav.side a:hover { background: var(--bg3); text-decoration: none; }
+nav.side a.active { background: var(--accent-bg); color: var(--accent); }
+
+main { padding: 32px 48px 120px; max-width: 980px; }
+h1 { font-size: 30px; margin: 0 0 6px; line-height: 1.25; }
+h2 { font-size: 23px; margin: 56px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 18px; margin: 36px 0 8px; font-family: var(--mono); font-weight: 600; }
+h3 .tag, h2 .tag { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; border-radius: 4px; padding: 2px 7px; margin-left: 8px; vertical-align: 3px; }
+.tag.fn { background: var(--accent-bg); color: var(--accent); }
+.tag.cls { background: #e6f4ea; color: var(--ok); }
+.tag.en { background: #f3e8fd; color: #8e44ad; }
+.tag.it { background: #fff4e0; color: var(--warn); }
+@media (prefers-color-scheme: dark) { .tag.cls { background: #1d3325; } .tag.en { background: #33233f; color: #d2a8ff; } .tag.it { background: #3a2e17; } }
+.lead { color: var(--fg2); font-size: 16px; margin: 0 0 18px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.meta span, .meta a { background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 13px; color: var(--fg); }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--bg2); font-weight: 600; }
+td code { white-space: nowrap; }
+.wrap code { white-space: normal; }
+.sig { margin: 10px 0; }
+.sig .lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--fg2); margin-bottom: -6px; }
+.note, .warn { border-left: 4px solid var(--accent); background: var(--accent-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 14px 0; font-size: 14px; }
+.warn { border-color: var(--warn); background: var(--warn-bg); }
+.note p, .warn p { margin: 4px 0; }
+ul { padding-left: 22px; } li { margin: 3px 0; }
+.req { color: var(--err); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.opt { color: var(--fg2); font-size: 12px; white-space: nowrap; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.steps div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg2); font-size: 13.5px; }
+.steps b { display: block; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.steps code { font-size: 12.5px; }
+.tabs { margin: 12px 0; }
+.tabs .bar { display: flex; gap: 4px; }
+.tabs button { font: 600 12.5px var(--sans); border: 1px solid var(--line); border-bottom: none; background: var(--bg2); color: var(--fg2); padding: 5px 14px; border-radius: 6px 6px 0 0; cursor: pointer; }
+.tabs button.on { background: var(--code-bg); color: var(--fg); }
+.tabs pre { margin-top: 0; border-top-left-radius: 0; }
+.tabs pre[hidden] { display: none; }
+footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+.menu-btn { display: none; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  nav.side { position: fixed; z-index: 10; width: 280px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.25); }
+  nav.side.open { transform: none; }
+  main { padding: 64px 18px 80px; }
+  .menu-btn { display: block; position: fixed; top: 12px; left: 12px; z-index: 11; font: 600 13px var(--sans); background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+  .steps { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<button class="menu-btn" onclick="document.querySelector('nav.side').classList.toggle('open')">☰ Mục lục</button>
+<div class="layout">
+<nav class="side">
+  <div class="brand">Olli Device Setup SDK</div>
+  <div class="ver">Hướng dẫn firmware · SDK v1.1.1</div>
+  <div class="lang"><a href="index.html">English</a><a class="on" href="vi.html">Tiếng Việt</a><a href="zh-CN.html">简体中文</a></div>
+  <input id="filter" type="search" placeholder="Tìm… (vd. AUTH, 10002)">
+  <div id="toc">
+    <div class="grp">Bắt đầu</div>
+    <a href="#overview">Tổng quan</a>
+    <a href="#values">Các giá trị cần có</a>
+    <a href="#naming">Tên thiết bị</a>
+    <div class="grp">Cách 1 · Bluetooth (BLE)</div>
+    <a class="sub" href="#ble-1">Bước 1 · Phát BLE</a>
+    <a class="sub" href="#ble-2">Bước 2 · Kết nối (GATT)</a>
+    <a class="sub" href="#ble-3a">Bước 3a · Xác thực</a>
+    <a class="sub" href="#ble-3b">Bước 3b · Danh sách Wifi</a>
+    <a class="sub" href="#ble-4">Bước 4 · Setup</a>
+    <div class="grp">Cách 2 · Wifi access point</div>
+    <a class="sub" href="#ap-1">Bước 1 · Phát AP</a>
+    <a class="sub" href="#ap-2">Bước 2 · Kết nối</a>
+    <a class="sub" href="#ap-3">Bước 3 · Danh sách Wifi</a>
+    <a class="sub" href="#ap-4">Bước 4 · Setup</a>
+    <div class="grp">Tham chiếu</div>
+    <a href="#fields">Các trường setup</a>
+    <a href="#errors">Mã lỗi thiết bị</a>
+    <a href="#timing">Thời gian chờ</a>
+    <a href="#testing">Kiểm thử & log</a>
+    <a href="#checklist">Checklist</a>
+  </div>
+</nav>
+<main>
+
+<h1>Hướng dẫn firmware – cài đặt thiết bị với Olli SDK</h1>
+<p class="lead">Những gì firmware của thiết bị phải làm để app dùng Olli Device Setup SDK cài đặt được thiết bị: hai cách, mỗi cách 4 bước, kèm mọi bản tin, định dạng, thời gian và mã lỗi mà app chờ.</p>
+<div class="meta">
+  <span>SDK v1.1.1</span>
+  <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">BuddyOS · Device onboarding</a>
+</div>
+
+<h2 id="overview">Tổng quan</h2>
+<p>App (dùng Olli Device Setup SDK) và thiết bị đi qua cùng 4 bước ở cả hai cách:</p>
+<ol><li><b>Tìm thiết bị</b> theo tên <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code>.</li>
+<li><b>Kết nối</b> với thiết bị.</li>
+<li><b>Lấy danh sách Wifi</b> mà thiết bị quét được để người dùng chọn (với BLE, trước đó thiết bị kiểm tra app có quyền hay không: bước xác thực).</li>
+<li><b>Gửi thông tin setup</b> (Wifi + thông tin server BuddyOS): thiết bị vào Wifi, đăng ký với server BuddyOS và trả kết quả.</li></ol>
+<p><b>Cách 1, Bluetooth Low Energy (BLE), là cách ưu tiên.</b> Cách 2, Wifi access point do thiết bị phát ra (AP mode), dùng khi thiết bị hoặc điện thoại không có BLE. Thiết bị có thể hỗ trợ cả hai; app sẽ chọn.</p>
+<div class="note">Cách thiết bị đăng ký với server BuddyOS (bước 4) được mô tả trong tài liệu BuddyOS: <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">Device onboarding</a>. Tài liệu này mô tả phần trao đổi giữa app và thiết bị.</div>
+
+<h2 id="values">Các giá trị cần có</h2>
+<p>Firmware cần các giá trị sau. Chúng giống nhau cho mọi thiết bị của một organization:</p>
+<table>
+<tr><th>Giá trị</th><th>Ví dụ</th><th>Dùng cho</th><th>Nguồn</th></tr>
+<tr><td>PREFIX (organization code)</td><td><code>ACME</code></td><td>Tên thiết bị, BLE và AP</td><td>BuddyOS (organization của bạn)</td></tr>
+<tr><td>authPass</td><td><code>&lt;auth pass&gt;</code></td><td>Xác thực BLE (bước 3a)</td><td>BuddyOS</td></tr>
+<tr><td>serviceUuid</td><td><code>xxxxxxxx-xxxx-…-…e0</code></td><td>Service GATT của BLE</td><td>BuddyOS</td></tr>
+<tr><td>authUuid</td><td><code>…e2</code></td><td>Characteristic AUTH</td><td>BuddyOS</td></tr>
+<tr><td>scanWifiUuid</td><td><code>…e1</code></td><td>Characteristic SCAN_WIFI</td><td>BuddyOS</td></tr>
+<tr><td>connectWifiUuid</td><td><code>…e3</code></td><td>Characteristic CONNECT_WIFI</td><td>BuddyOS</td></tr>
+<tr><td>AES_KEY</td><td>32 ký tự ASCII</td><td>Xác thực BLE (key AES-256)</td><td>Olli gửi trực tiếp cho developer firmware</td></tr>
+<tr><td>AES_IV</td><td>16 byte</td><td>Xác thực BLE (IV của AES)</td><td>Olli gửi trực tiếp cho developer firmware</td></tr>
+<tr><td>Mật khẩu AP</td><td><code>password</code></td><td>Wifi AP (cách 2), mặc định</td><td>Mặc định cố định</td></tr>
+</table>
+<div class="warn">App lấy PREFIX, authPass và 4 UUID từ BuddyOS theo organization rồi truyền vào SDK (<code>OlliBleConfig</code>). Trong firmware phải dùng đúng y hệt các giá trị này. Không bao giờ công khai authPass, AES_KEY hay AES_IV (không đưa lên repo public, không ghi log).</div>
+
+<h2 id="naming">Tên thiết bị</h2>
+<p>Ở cả hai cách, thiết bị được tìm theo tên: <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code>, ví dụ <code>ACME-esp32s3-a1b2c3d4e5f6</code>.</p>
+<ul><li><code>PREFIX</code> = organization code, giữ đúng chữ hoa/thường, sau đó là một dấu <code>-</code>. App chỉ liệt kê thiết bị có tên bắt đầu bằng <code>PREFIX-</code>.</li>
+<li><code>serial_number</code> = số serial duy nhất của thiết bị (chữ, số, <code>-</code>, <code>_</code>). Tên đầy đủ cũng là <code>serial_number</code> mà app gửi lại ở bước 4.</li>
+<li>Giữ tên ngắn: tên BLE phải vừa trong gói quảng bá (xem bước 1), SSID của AP tối đa 32 byte.</li></ul>
+
+<h2 id="ble">Cách 1 · Bluetooth (BLE)</h2>
+<p><b>Trình tự (cách 1)</b></p>
+<pre>App (SDK)                                   Device (firmware)
+  | 1. scan: name = "&lt;PREFIX&gt;-&lt;serial&gt;"           | advertising
+  | 2. connect GATT, request MTU 517 ------------&gt;|
+  | 3a. enable notify on AUTH (CCCD) ------------&gt;|
+  |     write AES("&lt;rand&gt;-&lt;authPass&gt;") ----------&gt;| decrypt, check authPass
+  |&lt;------------------------- notify AUTH (any) --| value AUTH = AES("&lt;rand+1&gt;-&lt;authPass&gt;")
+  |     read AUTH -------------------------------&gt;|
+  |&lt;--------------- AES("&lt;rand+1&gt;-&lt;authPass&gt;") ---|
+  | 3b. enable notify on SCAN_WIFI --------------&gt;|
+  |     write {"params":{"scan_wifi":1}} --------&gt;| scan Wifi
+  |&lt;------- notify {"status":"ok","results":[..]} | (several notifications)
+  | 4.  enable notify on CONNECT_WIFI -----------&gt;|
+  |     write {"params":{ ...setup... }} --------&gt;| join Wifi
+  |&lt;------------------ notify {"status":"connected"}
+  |                                               | register with BuddyOS
+  |&lt;------------- notify {"id":123,"device_id":".."}
+  | disconnect                                    | stop advertising</pre>
+
+<h3 id="ble-1">Bước 1 · Phát BLE</h3>
+<ul><li>Phát BLE dạng peripheral <b>có thể kết nối (connectable)</b> khi thiết bị ở chế độ setup (lần đầu khởi động, hoặc sau khi người dùng reset).</li>
+<li>Đặt tên đầy đủ <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code> làm <b>Complete Local Name</b> (AD type 0x09) trong advertising data hoặc scan response. App đọc tên từ dữ liệu quảng bá (không kết nối để đọc tên). Nếu tên không vừa gói quảng bá 31 byte, đặt tên trong scan response.</li>
+<li>Khuyến nghị: quảng bá thêm service UUID (<code>serviceUuid</code>) trong scan response, và dùng chu kỳ quảng bá từ 100 ms trở xuống để app tìm thấy thiết bị trong 5 s quét.</li></ul>
+
+<h3 id="ble-2">Bước 2 · Kết nối (GATT)</h3>
+<p>Tạo một GATT <b>service</b> <code>serviceUuid</code> với 3 characteristic:</p>
+<table>
+<tr><th>Characteristic</th><th>UUID</th><th>Thuộc tính</th><th>Dùng cho</th></tr>
+<tr><td>AUTH</td><td><code>authUuid</code></td><td>Read, Write, Notify (+ CCCD 0x2902)</td><td>Bước 3a: xác thực</td></tr>
+<tr><td>SCAN_WIFI</td><td><code>scanWifiUuid</code></td><td>Write, Notify (+ CCCD 0x2902)</td><td>Bước 3b: danh sách Wifi</td></tr>
+<tr><td>CONNECT_WIFI</td><td><code>connectWifiUuid</code></td><td>Write, Notify (+ CCCD 0x2902)</td><td>Bước 4: setup</td></tr>
+</table>
+<ul><li><b>Write</b>: app dùng Write Request (có phản hồi) khi characteristic có thuộc tính Write, nếu không thì dùng Write Without Response. Hãy hỗ trợ Write Request.</li>
+<li><b>Notify</b>: trước mỗi bước, app bật notification bằng cách ghi CCCD (0x2902). Dùng notification, không dùng indication.</li>
+<li><b>MTU</b>: ngay sau khi kết nối, app xin MTU 517. Hãy chấp nhận MTU lớn nhất có thể. Mỗi notification chứa tối đa <code>MTU − 3</code> byte: câu trả lời dài hơn thì phải chia nhỏ (xem bước 3b).</li>
+<li><b>Các gói app gửi</b>: app chia dữ liệu thành các gói tối đa <code>packageLength</code> byte (mặc định 200), không có header. Hãy nối các gói lại (xem phần ghép JSON bên dưới).</li>
+<li>Chỉ nhận một kết nối mỗi lúc. Mỗi kết nối mới, reset trạng thái xác thực và mọi bộ đệm nhận.</li>
+<li>App kết nối theo tên, thời gian chờ 10 s. Nếu mất kết nối, app phải làm lại từ bước 2.</li></ul>
+<pre>// Re-assembles one JSON object written in several packets (SCAN_WIFI, CONNECT_WIFI).
+// Counts braces outside strings, like the app does for the device answers.
+typedef struct { char buf[4096]; size_t len; int depth; bool in_str, esc, started; } json_rx;
+
+/* returns true when buf holds one complete object */
+bool json_rx_feed(json_rx *r, const uint8_t *data, size_t len) {
+    for (size_t i = 0; i &lt; len; i++) {
+        char c = (char)data[i];
+        if (!r-&gt;started) { if (c != '{') continue; r-&gt;started = true; }
+        if (c == 0) continue;                                  // ignore NUL padding
+        if (r-&gt;len + 1 &gt;= sizeof r-&gt;buf) { memset(r, 0, sizeof *r); return false; }
+        r-&gt;buf[r-&gt;len++] = c;
+        if (r-&gt;in_str) { if (r-&gt;esc) r-&gt;esc = false; else if (c == '\\') r-&gt;esc = true; else if (c == '"') r-&gt;in_str = false; continue; }
+        if (c == '"') r-&gt;in_str = true;
+        else if (c == '{') r-&gt;depth++;
+        else if (c == '}' &amp;&amp; --r-&gt;depth == 0) { r-&gt;buf[r-&gt;len] = 0; return true; }
+    }
+    return false;
+}</pre>
+
+<h3 id="ble-3a">Bước 3a · Xác thực</h3>
+<p>Trước khi trả danh sách Wifi, thiết bị kiểm tra app có biết các bí mật dùng chung (<code>authPass</code>, <code>AES_KEY</code>, <code>AES_IV</code>) hay không.</p>
+<p><b>Mã hoá</b>: AES-256-CBC, padding PKCS#7. Key = 32 ký tự ASCII của <code>AES_KEY</code> (dạng byte), IV = 16 byte của <code>AES_IV</code>, giống nhau cho mọi bản tin. Dữ liệu là byte nhị phân thô (không Base64, không hex).</p>
+<ol><li>App bật notification trên <b>AUTH</b>.</li>
+<li>App chọn một số ngẫu nhiên <code>random</code> từ 1000 đến 9999 và <b>ghi</b> vào AUTH: <code>AES("&lt;random&gt;-&lt;authPass&gt;")</code> (chuỗi UTF-8, ví dụ <code>4821-my-auth-pass</code>). Với <code>packageLength</code> mặc định đây là một gói; vẫn nên nhận được khi bị chia nhiều gói (nối lại cho tới khi được bội số của 16 byte và giải mã được).</li>
+<li>Thiết bị giải mã, lấy số đứng trước dấu <code>-</code> đầu tiên và phần chữ phía sau (authPass có thể chứa <code>-</code>), rồi kiểm tra phần chữ đúng y hệt <code>authPass</code> của mình.</li>
+<li>Nếu đúng: thiết bị đặt <b>giá trị</b> của AUTH thành <code>AES("&lt;random+1&gt;-&lt;authPass&gt;")</code> (ví dụ <code>4822-my-auth-pass</code>), đánh dấu kết nối này đã xác thực, <b>sau đó</b> gửi một <b>notification</b> trên AUTH. Nội dung notification bị bỏ qua (ví dụ <code>ok</code>): nó chỉ báo "câu trả lời đã sẵn sàng".</li>
+<li>App <b>đọc</b> AUTH và kiểm tra câu trả lời. Nếu giá trị rỗng, app đọc lại (3 lần, cách nhau 1 s).</li>
+<li>Nếu authPass sai: đặt giá trị AUTH rỗng (hoặc giữ nguyên) và vẫn gửi notification. App báo <code>AUTH_FAILED</code>. Không đánh dấu kết nối là đã xác thực.</li></ol>
+<div class="warn">Phải đặt giá trị AUTH <b>trước</b> khi gửi notification: app đọc ngay sau notification. Trả lời bằng <code>random + 1</code> và đúng authPass, mã hoá bằng cùng key / IV. Nếu thiết bị không gửi notification, app chờ hết thời gian (10 s) rồi báo lỗi.</div>
+<p>Từ chối bước 3b và bước 4 trên kết nối chưa xác thực (trả <code>{}</code> cho lệnh quét Wifi, và <code>{"status":"failed","code":10007}</code> cho lệnh setup).</p>
+<p><b>Dữ liệu mẫu để kiểm tra</b> (chỉ là key và IV thử, không phải giá trị thật):</p>
+<pre>Test key  (ASCII, 32 bytes): 0123456789abcdef0123456789abcdef
+Test IV   (hex, 16 bytes)  : 000102030405060708090a0b0c0d0e0f
+authPass                   : my-auth-pass
+
+App  -&gt; AUTH (write)  plain : 4821-my-auth-pass
+                      cipher: 501accd0dd47e635f8c60cf4198dcba9c9255d0ae318e10a60546831ca34a6ae
+Device AUTH (read)    plain : 4822-my-auth-pass
+                      cipher: 6fec13866c19d6dca9a06e9d4bfa7c2f8a93eba559d67df2fb252de776ea0dcf
+
+Check: printf '4821-my-auth-pass' | openssl enc -aes-256-cbc \
+        -K 3031323334353637383961626364656630313233343536373839616263646566 \
+        -iv 000102030405060708090a0b0c0d0e0f | xxd -p</pre>
+<pre>// Pseudo-code (C). aes_cbc_decrypt / aes_cbc_encrypt: AES-256-CBC, PKCS#7 padding,
+// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV received from Olli).
+static uint8_t auth_buf[64]; static size_t auth_len = 0;
+static bool authenticated = false;            // reset on every new BLE connection
+
+void on_auth_write(const uint8_t *data, size_t len) {          // write to AUTH
+    if (auth_len + len &gt; sizeof auth_buf) auth_len = 0;        // garbage: start again
+    memcpy(auth_buf + auth_len, data, len); auth_len += len;
+    if (auth_len % 16 != 0) return;                            // wait for the rest
+
+    char plain[64]; int n = aes_cbc_decrypt(AES_KEY, AES_IV, auth_buf, auth_len, plain);
+    if (n &lt; 0) return;                                         // not complete yet / not our key
+    auth_len = 0;
+    plain[n] = 0;                                              // "&lt;random&gt;-&lt;authPass&gt;"
+    char *dash = strchr(plain, '-');
+    int  rnd   = dash ? atoi(plain) : -1;
+    bool ok    = dash &amp;&amp; rnd &gt;= 1000 &amp;&amp; rnd &lt;= 9999 &amp;&amp; strcmp(dash + 1, AUTH_PASS) == 0;
+
+    if (ok) {
+        char answer[64]; snprintf(answer, sizeof answer, "%d-%s", rnd + 1, AUTH_PASS);
+        uint8_t cipher[64]; int c = aes_cbc_encrypt(AES_KEY, AES_IV, answer, strlen(answer), cipher);
+        gatt_set_value(AUTH_UUID, cipher, c);                  // 1. value the app will READ
+        authenticated = true;
+    } else {
+        gatt_set_value(AUTH_UUID, NULL, 0);                    // empty: the app reports AUTH_FAILED
+        authenticated = false;
+    }
+    gatt_notify(AUTH_UUID, (const uint8_t *)"ok", 2);          // 2. then NOTIFY (content ignored)
+}</pre>
+
+<h3 id="ble-3b">Bước 3b · Danh sách Wifi</h3>
+<ol><li>App bật notification trên <b>SCAN_WIFI</b> và ghi lệnh sau (có thể đến trong nhiều gói: hãy ghép lại thành object JSON):</li></ol>
+<pre>{<span class="s">"params"</span>:{<span class="s">"scan_wifi"</span>:1}}</pre>
+<ol start="2"><li>Thiết bị quét các mạng Wifi xung quanh (nên xong trong khoảng 5 s) và gửi kết quả qua notification trên <b>SCAN_WIFI</b>:</li></ol>
+<pre>{<span class="s">"status"</span>:<span class="s">"ok"</span>,<span class="s">"results"</span>:[
+  {<span class="s">"ssid"</span>:<span class="s">"HomeWifi"</span>,<span class="s">"signal"</span>:-42,<span class="s">"public"</span>:false},
+  {<span class="s">"ssid"</span>:<span class="s">"Cafe Free"</span>,<span class="s">"signal"</span>:-71,<span class="s">"public"</span>:true}
+]}</pre>
+<ul><li><code>status</code>: chuỗi bất kỳ, ví dụ <code>"ok"</code>. <b>JSON phải bắt đầu bằng <code>{"status":</code></b>: app bắt đầu ghép câu trả lời từ notification đầu tiên có chứa <code>"status"</code>.</li>
+<li><code>results</code>: mỗi mạng một object. <code>ssid</code> (chuỗi, không rỗng; mạng ẩn bị bỏ qua), <code>signal</code> (số: RSSI tính bằng dBm, ví dụ <code>-42</code>, hoặc phần trăm 0–100), <code>public</code> (<code>true</code> = mạng mở không mật khẩu, <code>false</code> = cần mật khẩu).</li>
+<li>Chỉ gửi các mạng thiết bị vào được (ví dụ chỉ 2.4 GHz), mỗi SSID một dòng (giữ sóng mạnh nhất), tối đa khoảng 30 mạng để câu trả lời gọn.</li>
+<li><b>Nhiều notification</b>: gửi chuỗi JSON thành từng phần tối đa <code>MTU − 3</code> byte, theo thứ tự. App nối lại cho tới khi các dấu ngoặc nhọn cân bằng. Được phép đệm byte NUL (0x00) vào cuối mỗi phần. Không cắt một ký tự UTF-8 nhiều byte ra hai notification.</li>
+<li>Thiết bị có thể gửi lại (echo) lệnh trước (<code>{"params":{"scan_wifi":1}}</code>): app bỏ qua.</li>
+<li>Quét lỗi: gửi notification <code>{}</code>. App báo <code>WIFI_LIST_FAILED</code> và có thể hỏi lại (sau 2 s).</li></ul>
+
+<h3 id="ble-4">Bước 4 · Setup</h3>
+<ol><li>App bật notification trên <b>CONNECT_WIFI</b> và ghi dữ liệu setup, bọc trong <code>params</code>, thành các gói <code>packageLength</code> byte (mặc định 200): khoảng 2 KB, tức <b>khoảng 10 gói</b>. Hãy ghép lại thành object JSON (đếm ngoặc nhọn ngoài chuỗi, xem code ở trên) rồi parse.</li></ol>
+<pre>{<span class="s">"params"</span>: {
+  <span class="s">"ssid"</span>: <span class="s">"HomeWifi"</span>,
+  <span class="s">"password"</span>: <span class="s">"s3cret-pass"</span>,
+  <span class="s">"serial_number"</span>: <span class="s">"ACME-esp32s3-a1b2c3d4e5f6"</span>,
+  <span class="s">"environment"</span>: <span class="s">"staging"</span>,
+  <span class="s">"mqtt_url"</span>: <span class="s">"mqtts://mqtt-sg.buddyos.ai:1883"</span>,
+  <span class="s">"mqtt_token"</span>: <span class="s">"eyJhbGciOiJIUzI1NiIs..."</span>,
+  <span class="s">"application_id"</span>: <span class="s">"0b7e..."</span>,
+  <span class="s">"access_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"refresh_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"expires_at"</span>: <span class="s">"2026-12-09T13:00:00Z"</span>,
+  <span class="s">"voice_url"</span>: <span class="s">"wss://.../v1/device/voice/stream"</span>,
+  <span class="s">"language"</span>: <span class="s">"en-us"</span>,
+  <span class="s">"timezone"</span>: <span class="s">"Asia/Ho_Chi_Minh"</span>,
+  <span class="s">"date_time"</span>: <span class="s">"2026.12.09-10:22:23"</span>
+}}</pre>
+<p>Mô tả từng trường ở mục <a href="#fields">Các trường setup</a>.</p>
+<ol start="2"><li>Thiết bị kiểm tra các trường (thiếu hoặc rỗng trường bắt buộc: lỗi, xem <a href="#errors">mã lỗi</a>) và kết nối vào mạng Wifi <code>ssid</code> / <code>password</code>.</li>
+<li>Đã vào Wifi và có internet: gửi notification trên CONNECT_WIFI</li></ol>
+<pre>{<span class="s">"status"</span>:<span class="s">"connected"</span>}</pre>
+<ol start="4"><li>Thiết bị đăng ký với server BuddyOS bằng các giá trị nhận được (xem <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">BuddyOS device onboarding</a>). Đăng ký xong: gửi notification</li></ol>
+<pre>{<span class="s">"id"</span>:123,<span class="s">"device_id"</span>:<span class="s">"ACME-esp32s3-a1b2c3d4e5f6"</span>}</pre>
+<ul><li><code>id</code>: số nguyên (<code>int</code>, kiểu số trong JSON, không phải chuỗi) lớn hơn 0, id của thiết bị trên server. <code>device_id</code>: số serial. App hiển thị hai giá trị này làm kết quả setup.</li>
+<li>Gặp lỗi bất kỳ: gửi notification <code>{"status":"failed","code":&lt;mã lỗi thiết bị&gt;}</code> (xem <a href="#errors">mã lỗi</a>), ví dụ <code>{"status":"failed","code":10002}</code> khi sai mật khẩu Wifi.</li></ul>
+<div class="warn">App chỉ hiểu 3 bản tin: <code>{"status":"connected"}</code>, <code>{"id":..,"device_id":..}</code> và <code>{"status":"failed","code":..}</code>. Mọi <code>status</code> khác (ví dụ <code>"connecting"</code>) đều bị coi là lỗi. Mỗi bản tin là một object JSON hoàn chỉnh (chia thành nhiều notification <code>MTU − 3</code> byte nếu cần). Cả bước (vào Wifi + đăng ký) phải xong trong 60 s.</div>
+<ul><li>Sau notification <code>id</code>, app ngắt kết nối. Lưu thông tin Wifi và server, dừng phát BLE và thoát chế độ setup.</li>
+<li>Sau một lỗi, app vẫn giữ kết nối: người dùng có thể sửa mật khẩu và gửi lại bước 4 trên cùng kết nối. Hãy vẫn cho kết nối và nhận lệnh setup mới.</li>
+<li>Thiết bị có thể gửi lại (echo) phần đầu dữ liệu đã nhận: app bỏ qua.</li>
+<li><b>Đổi Wifi</b> (thiết bị đã đăng ký): app gửi đúng lệnh này; thiết bị vào mạng mới và gửi <code>{"status":"connected"}</code>. App dừng chờ sau <code>connected</code>; thiết bị giữ nguyên đăng ký.</li></ul>
+
+<h2 id="ap">Cách 2 · Wifi access point</h2>
+<p><b>Trình tự (cách 2)</b></p>
+<pre>App (SDK)                                   Device (firmware), AP "&lt;PREFIX&gt;-&lt;serial&gt;"
+  | 2. join AP (WPA2, "password"), DHCP ---------&gt;| gateway e.g. 192.168.4.1, port 8080
+  | 3. GET  /wifi-manager -----------------------&gt;| scan Wifi
+  |&lt;-------- 200 {"status":"ok","results":[..]} --|
+  | 4. POST /wifi-manager {setup fields} --------&gt;| join Wifi (AP stays on)
+  |&lt;------------------ 200 {"status":"connected"} |
+  |    POST /wifi-manager (same body, every 0.5 s)| register with BuddyOS
+  |&lt;------------ 200 {"status":"connected"} ...   |
+  |&lt;------------- 200 {"id":123,"device_id":".."} |
+  |    POST /wifi-manager/turn-off --------------&gt;| answer, then turn the AP off
+  |    {"action":"turn_off"}                      |</pre>
+
+<h3 id="ap-1">Bước 1 · Phát AP</h3>
+<ul><li>Ở chế độ setup, phát một Wifi access point (2.4 GHz) với SSID <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code> (cùng quy tắc tên như BLE, tối đa 32 byte).</li>
+<li>Bảo mật WPA2-PSK, mật khẩu mặc định <code>password</code> (app có thể truyền mật khẩu khác, nên để cấu hình được theo sản phẩm).</li>
+<li>Chạy DHCP server. Thiết bị là gateway (DHCP option 3, router), ví dụ <code>192.168.4.1</code>. App gửi mọi request tới <code>http://&lt;gateway&gt;:8080</code>.</li>
+<li>AP không cần internet (Android có thể báo "không có internet": SDK đã xử lý).</li></ul>
+
+<h3 id="ap-2">Bước 2 · Kết nối</h3>
+<ul><li>Điện thoại vào AP (trên Android 10+ người dùng bấm đồng ý trong hộp thoại hệ thống), nhận địa chỉ qua DHCP và đọc địa chỉ gateway.</li>
+<li>Chạy HTTP/1.1 server ở cổng <b>8080</b> trên địa chỉ gateway, không mã hoá (không TLS). Request và response là JSON, <code>Content-Type: application/json; charset=utf-8</code>, có <code>Content-Length</code>.</li>
+<li>Cách này không có bước xác thực AES: mật khẩu AP là lớp bảo vệ.</li></ul>
+
+<h3 id="ap-3">Bước 3 · Danh sách Wifi</h3>
+<p><code>GET /wifi-manager</code> → <code>200</code> với đúng JSON như qua BLE (bước 3b), trong một body HTTP:</p>
+<pre>{<span class="s">"status"</span>:<span class="s">"ok"</span>,<span class="s">"results"</span>:[
+  {<span class="s">"ssid"</span>:<span class="s">"HomeWifi"</span>,<span class="s">"signal"</span>:-42,<span class="s">"public"</span>:false},
+  {<span class="s">"ssid"</span>:<span class="s">"Cafe Free"</span>,<span class="s">"signal"</span>:-71,<span class="s">"public"</span>:true}
+]}</pre>
+<ul><li>Quét Wifi trong khi vẫn giữ AP (chế độ AP + station). Trả lời trong 10 s.</li>
+<li>Lỗi: mã HTTP khác 2xx, hoặc body không phải danh sách Wifi: app báo <code>WIFI_LIST_FAILED</code> và có thể hỏi lại.</li></ul>
+
+<h3 id="ap-4">Bước 4 · Setup</h3>
+<p><code>POST /wifi-manager</code> với các trường setup <b>phẳng</b> (không bọc trong <code>params</code>): cùng các trường như qua BLE (<a href="#fields">Các trường setup</a>).</p>
+<pre>{
+  <span class="s">"ssid"</span>: <span class="s">"HomeWifi"</span>,
+  <span class="s">"password"</span>: <span class="s">"s3cret-pass"</span>,
+  <span class="s">"serial_number"</span>: <span class="s">"ACME-esp32s3-a1b2c3d4e5f6"</span>,
+  <span class="s">"environment"</span>: <span class="s">"staging"</span>,
+  <span class="s">"mqtt_url"</span>: <span class="s">"mqtts://mqtt-sg.buddyos.ai:1883"</span>,
+  <span class="s">"mqtt_token"</span>: <span class="s">"eyJhbGciOiJIUzI1NiIs..."</span>,
+  <span class="s">"application_id"</span>: <span class="s">"0b7e..."</span>,
+  <span class="s">"access_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"refresh_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"expires_at"</span>: <span class="s">"2026-12-09T13:00:00Z"</span>,
+  <span class="s">"voice_url"</span>: <span class="s">"wss://.../v1/device/voice/stream"</span>,
+  <span class="s">"language"</span>: <span class="s">"en-us"</span>,
+  <span class="s">"timezone"</span>: <span class="s">"Asia/Ho_Chi_Minh"</span>,
+  <span class="s">"date_time"</span>: <span class="s">"2026.12.09-10:22:23"</span>
+}</pre>
+<ol><li><b>Giữ AP bật</b> trong khi vào Wifi nhà (AP + station cùng lúc): app vẫn nói chuyện với thiết bị qua AP cho tới cuối.</li>
+<li>Trả lời POST đầu tiên khi đã biết kết quả vào Wifi: <code>200 {"status":"connected"}</code>, hoặc lỗi.</li>
+<li>Sau đó đăng ký với BuddyOS. Trong lúc này app <b>gửi lại đúng POST đó mỗi 0,5 s</b>. Các POST lặp lại giống hệt không được làm thiết bị vào Wifi lại từ đầu: hãy trả trạng thái hiện tại, <code>{"status":"connected"}</code> khi đang đăng ký, rồi <code>200 {"id":123,"device_id":"ACME-esp32s3-a1b2c3d4e5f6"}</code>.</li>
+<li>Lỗi: <code>200 {"status":"failed","code":10002}</code> (hoặc mã HTTP lỗi với body <code>{"code":10002}</code>).</li>
+<li>Sau đó app gửi <code>POST /wifi-manager/turn-off</code> với <code>{"action":"turn_off"}</code>. Trả <code>200 {}</code> rồi tắt AP (app chờ 2 s và rời mạng AP).</li></ol>
+<p>App hiểu đúng 3 câu trả lời như BLE, cả bước phải xong trong 60 s, và luồng đổi Wifi cũng giống (app dừng sau <code>connected</code>).</p>
+
+<h2 id="fields">Các trường setup</h2>
+<p>App gửi tất cả các trường này ở bước 4 (BLE: bên trong <code>params</code>; AP: dạng phẳng). Thiết bị cần tất cả để vào Wifi và kết nối BuddyOS: hãy coi tất cả là bắt buộc. Giá trị lấy từ bước device onboarding của BuddyOS (token, MQTT, voice) và từ người dùng (Wifi).</p>
+<table>
+<tr><th>Trường</th><th>Kiểu / định dạng</th><th>Ví dụ</th><th>Ý nghĩa</th></tr>
+<tr><td><code>ssid</code></td><td>string</td><td><code>HomeWifi</code></td><td>Mạng Wifi người dùng chọn. Thiếu: lỗi 10001.</td></tr>
+<tr><td><code>password</code></td><td>string</td><td><code>s3cret-pass</code></td><td>Mật khẩu của <code>ssid</code>, <code>""</code> nếu mạng mở.</td></tr>
+<tr><td><code>serial_number</code></td><td>string</td><td><code>ACME-esp32s3-a1b2c3d4e5f6</code></td><td>Số serial của thiết bị (tên thiết bị), như BuddyOS biết.</td></tr>
+<tr><td><code>environment</code></td><td>string</td><td><code>staging</code></td><td>Môi trường BuddyOS (<code>staging</code>, <code>production</code>…).</td></tr>
+<tr><td><code>mqtt_url</code></td><td>string, URL</td><td><code>mqtts://mqtt-sg.buddyos.ai:1883</code></td><td>Server MQTT của BuddyOS.</td></tr>
+<tr><td><code>mqtt_token</code></td><td>string</td><td><code>eyJhbGciOiJIUzI1NiIs…</code></td><td>Token cho kết nối MQTT.</td></tr>
+<tr><td><code>application_id</code></td><td>string</td><td><code>0b7e…</code></td><td>Application id trên BuddyOS.</td></tr>
+<tr><td><code>access_token</code></td><td>string</td><td><code>eyJhbGci…</code></td><td>Access token của thiết bị cho API BuddyOS. Thiếu: lỗi 10003.</td></tr>
+<tr><td><code>refresh_token</code></td><td>string</td><td><code>eyJhbGci…</code></td><td>Dùng để lấy access token mới trước <code>expires_at</code> (xem tài liệu BuddyOS).</td></tr>
+<tr><td><code>expires_at</code></td><td>string, ISO-8601 UTC</td><td><code>2026-12-09T13:00:00Z</code></td><td>Thời điểm hết hạn của <code>access_token</code>.</td></tr>
+<tr><td><code>voice_url</code></td><td>string, URL</td><td><code>wss://…/v1/device/voice/stream</code></td><td>Server voice stream.</td></tr>
+<tr><td><code>language</code></td><td>string, mã ngôn ngữ</td><td><code>en-us</code></td><td>Ngôn ngữ của thiết bị, không phân biệt hoa thường (<code>en-us</code>, <code>vi-VN</code>…).</td></tr>
+<tr><td><code>timezone</code></td><td>string, múi giờ IANA</td><td><code>Asia/Ho_Chi_Minh</code></td><td>Múi giờ của thiết bị.</td></tr>
+<tr><td><code>date_time</code></td><td>string <code>yyyy.MM.dd-HH:mm:ss</code></td><td><code>2026.12.09-10:22:23</code></td><td>Giờ địa phương hiện tại theo <code>timezone</code>, để đặt đồng hồ trước khi dùng TLS.</td></tr>
+</table>
+<ul><li><b>Bỏ qua các trường không biết</b>: app mới hơn có thể gửi thêm trường.</li>
+<li>Các chuỗi là chuỗi JSON UTF-8: phải giải mã ký tự escape (<code>\"</code>, <code>\\</code>, <code>\uXXXX</code>). SSID có thể chứa dấu cách, dấu nháy hoặc ký tự không phải Latin.</li>
+<li>Không bao giờ ghi mật khẩu hay token ra log hoặc UART debug ở bản production.</li></ul>
+
+<h2 id="errors">Mã lỗi thiết bị</h2>
+<p>Báo lỗi của bước 4 bằng <code>{"status":"failed","code":&lt;mã&gt;}</code>. App hiển thị mã này cho người dùng và ghi vào log (<code>OlliDeviceErrorCode</code> trong app).</p>
+<table>
+<tr><th>Mã</th><th>Tên trong app</th><th>Gửi khi</th><th>Kết quả ở app</th></tr>
+<tr><td><code>10001</code></td><td>WIFI_MISSED_SSID</td><td>Thiếu hoặc rỗng <code>ssid</code></td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10002</code></td><td>WIFI_WRONG_PASSWORD</td><td>Xác thực Wifi thất bại (sai mật khẩu)</td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10003</code></td><td>SERVER_MISSED_ACCESS_TOKEN</td><td>Thiếu hoặc rỗng <code>access_token</code></td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+<tr><td><code>10004</code></td><td>WIFI_NOT_FOUND</td><td>Thiết bị không tìm thấy <code>ssid</code></td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10005</code></td><td>SERVER_REGISTER_DEVICE_FAILED</td><td>Server BuddyOS từ chối đăng ký (ví dụ token sai hoặc hết hạn)</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+<tr><td><code>10006</code></td><td>WIFI_CONNECT_INTERNET_FAILED</td><td>Đã vào Wifi nhưng không có internet (không có IP / DNS / route)</td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10007</code></td><td>ERROR_DEFAULT</td><td>Lỗi khác (thiếu trường bắt buộc khác, sai định dạng, chưa xác thực…)</td><td>SETUP_FAILED</td></tr>
+<tr><td><code>10008</code></td><td>SERVER_UNREACHABLE</td><td>Có internet nhưng không kết nối được server BuddyOS (MQTT / API)</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+<tr><td><code>10009</code></td><td>SERVER_REGISTER_DEVICE_TIMEOUT</td><td>Đăng ký không xong kịp thời gian</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+</table>
+<p>Gửi mã chính xác nhất. Sau khi lỗi, vẫn ở chế độ setup và nhận bước 4 mới (người dùng có thể sửa mật khẩu Wifi).</p>
+
+<h2 id="timing">Thời gian chờ</h2>
+<table>
+<tr><th>Bước</th><th>Bluetooth</th><th>Wifi AP</th><th>Thiết bị phải làm kịp</th></tr>
+<tr><td>1. Quét</td><td>5 s</td><td>15 s</td><td>Đang phát BLE / phát AP</td></tr>
+<tr><td>2. Kết nối</td><td>10 s</td><td>10 s (Android 11+), 50 s (cũ hơn)</td><td>Nhận kết nối / cấp DHCP</td></tr>
+<tr><td>3. Danh sách Wifi</td><td>10 s</td><td>10 s</td><td>BLE: xác thực + quét + trả lời. AP: trả lời GET</td></tr>
+<tr><td>4. Setup</td><td>60 s</td><td>60 s</td><td>Vào Wifi + đăng ký, gửi câu trả lời cuối</td></tr>
+</table>
+<p>Giá trị mặc định của SDK cho mỗi lần thử; app có thể đổi và thử lại. Hãy trả lời sớm hơn nhiều so với các giới hạn này.</p>
+
+<h2 id="testing">Kiểm thử & log</h2>
+<ul><li>Kiểm thử bằng app sample của Olli (liên hệ Olli để nhận app): app chạy 4 bước với cả hai cách và hiện log chi tiết (<b>Share</b> gửi log thành file text).</li>
+<li>Xác thực Bluetooth: log hiện <code>Auth 1/4</code> (bật notification) … <code>Auth 4/4</code> (đọc và kiểm tra). Khi lỗi, log ghi lý do: không có notification trước khi hết giờ (thiết bị không giải mã được yêu cầu: khác key / IV AES hoặc authPass), <code>cannot be decrypted</code> (khác key / IV), <code>authPass does not match</code>, <code>answered number X, expected Y</code>.</li>
+<li>Bước 4: log hiện <code>Setup data sent: …</code> (token chỉ ghi độ dài) và mọi câu trả lời của thiết bị, ví dụ <code>Device answer: {"status":"connected"}</code>.</li>
+<li>Kiểm tra code AES bằng dữ liệu mẫu ở trên trước khi thử với key thật.</li></ul>
+
+<h2 id="checklist">Checklist</h2>
+<ol><li>Tên <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code> (BLE Complete Local Name / SSID của AP).</li><li>Service GATT + AUTH (read/write/notify), SCAN_WIFI và CONNECT_WIFI (write/notify), có CCCD.</li><li>Chấp nhận MTU; notification tối đa MTU − 3 byte; nối các gói nhận được.</li><li>AUTH: AES-256-CBC PKCS#7, kiểm tra authPass, đặt giá trị <code>random + 1</code>, rồi mới notify.</li><li>Từ chối quét và setup khi chưa xác thực (BLE).</li><li>JSON danh sách Wifi bắt đầu bằng <code>{"status":</code>, có <code>ssid</code> / <code>signal</code> / <code>public</code>; <code>{}</code> khi lỗi.</li><li>Setup: đọc đủ các trường, bỏ qua trường lạ, chỉ trả <code>connected</code> / <code>id</code> / <code>failed + code</code>.</li><li>AP: cổng 8080, <code>GET</code> / <code>POST /wifi-manager</code>, POST lặp lại không làm lại từ đầu, giữ AP tới khi nhận <code>/turn-off</code>.</li><li>Mã lỗi 10001–10009 đúng như bảng; nhận bước 4 mới sau khi lỗi.</li><li>Không ghi bí mật (authPass, key / IV AES, mật khẩu Wifi, token) ra log.</li></ol>
+
+<footer>Olli Device Setup SDK · Hướng dẫn firmware · Mã nguồn đóng, độc quyền.</footer>
+
+</main>
+</div>
+<script>
+// Tabs Kotlin / Java
+document.querySelectorAll('.tabs').forEach(function (t) {
+  var btns = t.querySelectorAll('.bar button'), pres = t.querySelectorAll(':scope > pre');
+  btns.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (x, j) { x.classList.toggle('on', i === j); pres[j].hidden = i !== j; });
+    });
+  });
+});
+// Copy buttons
+document.querySelectorAll('pre').forEach(function (p) {
+  var b = document.createElement('button');
+  b.className = 'copy'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    var txt = p.innerText.replace(/Copy$|Copied$/, '').trimEnd();
+    navigator.clipboard.writeText(txt).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1200); });
+  });
+  p.appendChild(b);
+});
+// Sidebar filter
+var links = Array.from(document.querySelectorAll('#toc a')), groups = Array.from(document.querySelectorAll('#toc .grp'));
+document.getElementById('filter').addEventListener('input', function (e) {
+  var q = e.target.value.trim().toLowerCase();
+  if (!q) { links.forEach(function (a) { a.style.display = ''; }); groups.forEach(function (g) { g.style.display = ''; }); return; }
+  links.forEach(function (a) { a.style.display = a.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
+  groups.forEach(function (g) { g.style.display = 'none'; });
+  // Error constants: jump to the error tables
+  if (/^[a-z_]+$/.test(q) && q.indexOf('_') >= 0 || q === 'busy' || q === 'cancelled' || q === 'unknown') {
+    links.forEach(function (a) { if (a.hash === '#OlliErrorCode' || a.hash === '#OlliDeviceErrorCode') a.style.display = ''; });
+  }
+});
+// Active link on scroll
+var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+var spy = new IntersectionObserver(function (entries) {
+  entries.forEach(function (en) {
+    if (!en.isIntersecting) return;
+    links.forEach(function (a) { a.classList.toggle('active', a.hash.slice(1) === en.target.id); });
+  });
+}, { rootMargin: '0px 0px -75% 0px' });
+targets.forEach(function (t) { if (t) spy.observe(t); });
+// Close mobile menu after navigation
+links.forEach(function (a) { a.addEventListener('click', function () { document.querySelector('nav.side').classList.remove('open'); }); });
+</script>
+</body>
+</html>

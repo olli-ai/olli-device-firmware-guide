@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>固件指南 – Olli 设备配置</title>
+<style>
+:root {
+  --bg: #ffffff; --bg2: #f6f7f9; --bg3: #eef0f3; --fg: #1d2129; --fg2: #555e6b; --line: #e2e5ea;
+  --accent: #3367d6; --accent-bg: #eaf0fd; --code-bg: #f4f5f7; --kw: #a626a4; --ty: #0f7b6c; --str: #a3541b; --cm: #8a919c;
+  --ok: #1a7f37; --warn: #9a6700; --warn-bg: #fff8e1; --err: #c62828;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191d; --bg2: #1e2126; --bg3: #262a30; --fg: #e4e6ea; --fg2: #a2a9b4; --line: #31353c;
+    --accent: #7ea6ff; --accent-bg: #23304a; --code-bg: #1f2227; --kw: #d595d4; --ty: #5fc4b3; --str: #e0a46c; --cm: #7d8590;
+    --ok: #57c26f; --warn: #e3b341; --warn-bg: #2e2716; --err: #ff7b72;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--sans); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre { font-family: var(--mono); font-size: 13px; }
+:not(pre) > code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 12px 0; position: relative; }
+pre .copy { position: absolute; top: 6px; right: 6px; font: 12px var(--sans); background: var(--bg); color: var(--fg2); border: 1px solid var(--line); border-radius: 5px; padding: 2px 8px; cursor: pointer; opacity: 0; transition: opacity .15s; }
+pre:hover .copy { opacity: 1; }
+.k { color: var(--kw); } .t { color: var(--ty); } .s { color: var(--str); } .c { color: var(--cm); font-style: italic; }
+
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+nav.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: var(--bg2); padding: 20px 14px 40px; }
+nav.side .brand { font-weight: 600; font-size: 15px; margin: 0 6px 4px; }
+nav.side .ver { color: var(--fg2); font-size: 12px; margin: 0 6px 14px; }
+nav.side .lang { display: flex; gap: 4px; margin: 0 6px 12px; }
+nav.side .lang a { padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg2); }
+nav.side .lang a.on { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+nav.side input { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px var(--sans); margin-bottom: 12px; }
+nav.side .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg2); margin: 16px 6px 4px; font-weight: 600; }
+nav.side a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--fg); font-size: 13.5px; }
+nav.side a.sub { padding-left: 20px; font-family: var(--mono); font-size: 12.5px; color: var(--fg2); }
+nav.side a:hover { background: var(--bg3); text-decoration: none; }
+nav.side a.active { background: var(--accent-bg); color: var(--accent); }
+
+main { padding: 32px 48px 120px; max-width: 980px; }
+h1 { font-size: 30px; margin: 0 0 6px; line-height: 1.25; }
+h2 { font-size: 23px; margin: 56px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 18px; margin: 36px 0 8px; font-family: var(--mono); font-weight: 600; }
+h3 .tag, h2 .tag { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; border-radius: 4px; padding: 2px 7px; margin-left: 8px; vertical-align: 3px; }
+.tag.fn { background: var(--accent-bg); color: var(--accent); }
+.tag.cls { background: #e6f4ea; color: var(--ok); }
+.tag.en { background: #f3e8fd; color: #8e44ad; }
+.tag.it { background: #fff4e0; color: var(--warn); }
+@media (prefers-color-scheme: dark) { .tag.cls { background: #1d3325; } .tag.en { background: #33233f; color: #d2a8ff; } .tag.it { background: #3a2e17; } }
+.lead { color: var(--fg2); font-size: 16px; margin: 0 0 18px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.meta span, .meta a { background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 13px; color: var(--fg); }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--bg2); font-weight: 600; }
+td code { white-space: nowrap; }
+.wrap code { white-space: normal; }
+.sig { margin: 10px 0; }
+.sig .lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--fg2); margin-bottom: -6px; }
+.note, .warn { border-left: 4px solid var(--accent); background: var(--accent-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 14px 0; font-size: 14px; }
+.warn { border-color: var(--warn); background: var(--warn-bg); }
+.note p, .warn p { margin: 4px 0; }
+ul { padding-left: 22px; } li { margin: 3px 0; }
+.req { color: var(--err); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.opt { color: var(--fg2); font-size: 12px; white-space: nowrap; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.steps div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg2); font-size: 13.5px; }
+.steps b { display: block; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.steps code { font-size: 12.5px; }
+.tabs { margin: 12px 0; }
+.tabs .bar { display: flex; gap: 4px; }
+.tabs button { font: 600 12.5px var(--sans); border: 1px solid var(--line); border-bottom: none; background: var(--bg2); color: var(--fg2); padding: 5px 14px; border-radius: 6px 6px 0 0; cursor: pointer; }
+.tabs button.on { background: var(--code-bg); color: var(--fg); }
+.tabs pre { margin-top: 0; border-top-left-radius: 0; }
+.tabs pre[hidden] { display: none; }
+footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+.menu-btn { display: none; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  nav.side { position: fixed; z-index: 10; width: 280px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.25); }
+  nav.side.open { transform: none; }
+  main { padding: 64px 18px 80px; }
+  .menu-btn { display: block; position: fixed; top: 12px; left: 12px; z-index: 11; font: 600 13px var(--sans); background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+  .steps { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<button class="menu-btn" onclick="document.querySelector('nav.side').classList.toggle('open')">☰ 目录</button>
+<div class="layout">
+<nav class="side">
+  <div class="brand">Olli Device Setup SDK</div>
+  <div class="ver">固件指南 · SDK v1.1.1</div>
+  <div class="lang"><a href="index.html">English</a><a href="vi.html">Tiếng Việt</a><a class="on" href="zh-CN.html">简体中文</a></div>
+  <input id="filter" type="search" placeholder="搜索…（如 AUTH、10002）">
+  <div id="toc">
+    <div class="grp">入门</div>
+    <a href="#overview">概述</a>
+    <a href="#values">需要的参数</a>
+    <a href="#naming">设备名称</a>
+    <div class="grp">方式 1 · 蓝牙（BLE）</div>
+    <a class="sub" href="#ble-1">步骤 1 · 广播</a>
+    <a class="sub" href="#ble-2">步骤 2 · 连接（GATT）</a>
+    <a class="sub" href="#ble-3a">步骤 3a · 认证</a>
+    <a class="sub" href="#ble-3b">步骤 3b · Wi-Fi 列表</a>
+    <a class="sub" href="#ble-4">步骤 4 · 配置</a>
+    <div class="grp">方式 2 · Wi-Fi 热点</div>
+    <a class="sub" href="#ap-1">步骤 1 · 热点</a>
+    <a class="sub" href="#ap-2">步骤 2 · 连接</a>
+    <a class="sub" href="#ap-3">步骤 3 · Wi-Fi 列表</a>
+    <a class="sub" href="#ap-4">步骤 4 · 配置</a>
+    <div class="grp">参考</div>
+    <a href="#fields">配置字段</a>
+    <a href="#errors">设备错误码</a>
+    <a href="#timing">超时时间</a>
+    <a href="#testing">测试与日志</a>
+    <a href="#checklist">检查清单</a>
+  </div>
+</nav>
+<main>
+
+<h1>固件指南 – 使用 Olli SDK 配置设备</h1>
+<p class="lead">为了让使用 Olli Device Setup SDK 的移动应用能够配置设备，设备固件需要实现的内容：两种方式，每种 4 个步骤，包含应用期望的所有消息、格式、时间和错误码。</p>
+<div class="meta">
+  <span>SDK v1.1.1</span>
+  <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">BuddyOS · Device onboarding</a>
+</div>
+
+<h2 id="overview">概述</h2>
+<p>应用（集成 Olli Device Setup SDK）与设备在两种方式下都经过相同的 4 个步骤：</p>
+<ol><li>按名称 <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code> <b>查找设备</b>。</li>
+<li><b>连接</b>设备。</li>
+<li><b>获取设备扫描到的 Wi-Fi 列表</b>，供用户选择（BLE 方式下，设备先检查应用是否有权限：认证）。</li>
+<li><b>发送配置数据</b>（Wi-Fi + BuddyOS 服务器参数）：设备连接 Wi-Fi，向 BuddyOS 服务器注册并返回结果。</li></ol>
+<p><b>方式 1：低功耗蓝牙（BLE），优先使用。</b>方式 2：设备发出的 Wi-Fi 热点（AP 模式），用于设备或手机不支持 BLE 的情况。设备可以同时支持两种方式，由应用选择。</p>
+<div class="note">设备如何向 BuddyOS 服务器注册（步骤 4）请参阅 BuddyOS 文档：<a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">Device onboarding</a>。本指南描述应用与设备之间的交互。</div>
+
+<h2 id="values">需要的参数</h2>
+<p>固件需要以下参数。同一组织的所有设备使用相同的值：</p>
+<table>
+<tr><th>参数</th><th>示例</th><th>用途</th><th>来源</th></tr>
+<tr><td>PREFIX（组织代码）</td><td><code>ACME</code></td><td>设备名称，BLE 和 AP</td><td>BuddyOS（您的组织）</td></tr>
+<tr><td>authPass</td><td><code>&lt;auth pass&gt;</code></td><td>BLE 认证（步骤 3a）</td><td>BuddyOS</td></tr>
+<tr><td>serviceUuid</td><td><code>xxxxxxxx-xxxx-…-…e0</code></td><td>BLE GATT 服务</td><td>BuddyOS</td></tr>
+<tr><td>authUuid</td><td><code>…e2</code></td><td>特征 AUTH</td><td>BuddyOS</td></tr>
+<tr><td>scanWifiUuid</td><td><code>…e1</code></td><td>特征 SCAN_WIFI</td><td>BuddyOS</td></tr>
+<tr><td>connectWifiUuid</td><td><code>…e3</code></td><td>特征 CONNECT_WIFI</td><td>BuddyOS</td></tr>
+<tr><td>AES_KEY</td><td>32 个 ASCII 字符</td><td>BLE 认证（AES-256 密钥）</td><td>由 Olli 直接发送给固件开发者</td></tr>
+<tr><td>AES_IV</td><td>16 字节</td><td>BLE 认证（AES IV）</td><td>由 Olli 直接发送给固件开发者</td></tr>
+<tr><td>AP 密码</td><td><code>password</code></td><td>Wi-Fi 热点（方式 2），默认值</td><td>固定默认值</td></tr>
+</table>
+<div class="warn">应用从 BuddyOS 获取该组织的 PREFIX、authPass 和 4 个 UUID，并传给 SDK（<code>OlliBleConfig</code>）。固件中必须使用完全相同的值。切勿公开 authPass、AES_KEY 或 AES_IV（不要放入公开仓库，不要写入日志）。</div>
+
+<h2 id="naming">设备名称</h2>
+<p>两种方式都按名称查找设备：<code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code>，例如 <code>ACME-esp32s3-a1b2c3d4e5f6</code>。</p>
+<ul><li><code>PREFIX</code> = 组织代码，大小写完全一致，后跟一个 <code>-</code>。应用只列出名称以 <code>PREFIX-</code> 开头的设备。</li>
+<li><code>serial_number</code> = 设备唯一序列号（字母、数字、<code>-</code>、<code>_</code>）。完整名称也是应用在步骤 4 发回的 <code>serial_number</code>。</li>
+<li>名称应尽量短：BLE 名称必须放得进广播数据（见步骤 1），AP 的 SSID 最多 32 字节。</li></ul>
+
+<h2 id="ble">方式 1 · 蓝牙（BLE）</h2>
+<p><b>时序（方式 1）</b></p>
+<pre>App (SDK)                                   Device (firmware)
+  | 1. scan: name = "&lt;PREFIX&gt;-&lt;serial&gt;"           | advertising
+  | 2. connect GATT, request MTU 517 ------------&gt;|
+  | 3a. enable notify on AUTH (CCCD) ------------&gt;|
+  |     write AES("&lt;rand&gt;-&lt;authPass&gt;") ----------&gt;| decrypt, check authPass
+  |&lt;------------------------- notify AUTH (any) --| value AUTH = AES("&lt;rand+1&gt;-&lt;authPass&gt;")
+  |     read AUTH -------------------------------&gt;|
+  |&lt;--------------- AES("&lt;rand+1&gt;-&lt;authPass&gt;") ---|
+  | 3b. enable notify on SCAN_WIFI --------------&gt;|
+  |     write {"params":{"scan_wifi":1}} --------&gt;| scan Wifi
+  |&lt;------- notify {"status":"ok","results":[..]} | (several notifications)
+  | 4.  enable notify on CONNECT_WIFI -----------&gt;|
+  |     write {"params":{ ...setup... }} --------&gt;| join Wifi
+  |&lt;------------------ notify {"status":"connected"}
+  |                                               | register with BuddyOS
+  |&lt;------------- notify {"id":123,"device_id":".."}
+  | disconnect                                    | stop advertising</pre>
+
+<h3 id="ble-1">步骤 1 · 广播</h3>
+<ul><li>设备处于配置模式（首次开机或用户重置后）时，以<b>可连接</b>的 BLE 外设进行广播。</li>
+<li>将完整名称 <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code> 作为 <b>Complete Local Name</b>（AD 类型 0x09）放入广播数据或扫描响应中。应用从广播数据读取名称（不会为读取名称而连接）。如果名称放不进 31 字节的广播包，请放入扫描响应。</li>
+<li>建议：同时在扫描响应中广播服务 UUID（<code>serviceUuid</code>），广播间隔不超过 100 ms，以便应用在 5 秒扫描内找到设备。</li></ul>
+
+<h3 id="ble-2">步骤 2 · 连接（GATT）</h3>
+<p>提供一个 GATT <b>服务</b> <code>serviceUuid</code>，包含 3 个特征：</p>
+<table>
+<tr><th>特征</th><th>UUID</th><th>属性</th><th>用途</th></tr>
+<tr><td>AUTH</td><td><code>authUuid</code></td><td>Read、Write、Notify（+ CCCD 0x2902）</td><td>步骤 3a：认证</td></tr>
+<tr><td>SCAN_WIFI</td><td><code>scanWifiUuid</code></td><td>Write、Notify（+ CCCD 0x2902）</td><td>步骤 3b：Wi-Fi 列表</td></tr>
+<tr><td>CONNECT_WIFI</td><td><code>connectWifiUuid</code></td><td>Write、Notify（+ CCCD 0x2902）</td><td>步骤 4：配置</td></tr>
+</table>
+<ul><li><b>Write</b>：特征具有 Write 属性时，应用使用 Write Request（带响应），否则使用 Write Without Response。请支持 Write Request。</li>
+<li><b>Notify</b>：每个步骤之前，应用通过写入 CCCD（0x2902）启用通知。使用 notification，而不是 indication。</li>
+<li><b>MTU</b>：连接后应用立即请求 MTU 517。请接受尽可能大的 MTU。每条通知最多 <code>MTU − 3</code> 字节：更长的应答需要拆分（见步骤 3b）。</li>
+<li><b>应用写入的数据包</b>：应用将数据拆分为最多 <code>packageLength</code> 字节（默认 200）的包，没有包头。请将它们拼接起来（见下方 JSON 重组）。</li>
+<li>同一时间只接受一个连接。每次新连接时，重置认证状态和所有接收缓冲区。</li>
+<li>应用按名称连接，超时 10 秒。连接断开后，应用需要从步骤 2 重新开始。</li></ul>
+<pre>// Re-assembles one JSON object written in several packets (SCAN_WIFI, CONNECT_WIFI).
+// Counts braces outside strings, like the app does for the device answers.
+typedef struct { char buf[4096]; size_t len; int depth; bool in_str, esc, started; } json_rx;
+
+/* returns true when buf holds one complete object */
+bool json_rx_feed(json_rx *r, const uint8_t *data, size_t len) {
+    for (size_t i = 0; i &lt; len; i++) {
+        char c = (char)data[i];
+        if (!r-&gt;started) { if (c != '{') continue; r-&gt;started = true; }
+        if (c == 0) continue;                                  // ignore NUL padding
+        if (r-&gt;len + 1 &gt;= sizeof r-&gt;buf) { memset(r, 0, sizeof *r); return false; }
+        r-&gt;buf[r-&gt;len++] = c;
+        if (r-&gt;in_str) { if (r-&gt;esc) r-&gt;esc = false; else if (c == '\\') r-&gt;esc = true; else if (c == '"') r-&gt;in_str = false; continue; }
+        if (c == '"') r-&gt;in_str = true;
+        else if (c == '{') r-&gt;depth++;
+        else if (c == '}' &amp;&amp; --r-&gt;depth == 0) { r-&gt;buf[r-&gt;len] = 0; return true; }
+    }
+    return false;
+}</pre>
+
+<h3 id="ble-3a">步骤 3a · 认证</h3>
+<p>在返回 Wi-Fi 列表之前，设备检查应用是否知道共享密钥（<code>authPass</code>、<code>AES_KEY</code>、<code>AES_IV</code>）。</p>
+<p><b>加密</b>：AES-256-CBC，PKCS#7 填充。密钥 = <code>AES_KEY</code> 的 32 个 ASCII 字符（按字节），IV = <code>AES_IV</code> 的 16 字节，所有消息相同。数据为原始二进制（不是 Base64，也不是十六进制）。</p>
+<ol><li>应用在 <b>AUTH</b> 上启用通知。</li>
+<li>应用随机选择 1000 到 9999 之间的数字 <code>random</code>，并向 AUTH <b>写入</b>：<code>AES("&lt;random&gt;-&lt;authPass&gt;")</code>（UTF-8 文本，例如 <code>4821-my-auth-pass</code>）。使用默认 <code>packageLength</code> 时为一个包；也应支持分多个包接收（拼接到 16 字节的整数倍且可以解密为止）。</li>
+<li>设备解密后，取第一个 <code>-</code> 之前的数字和之后的文本（authPass 可能包含 <code>-</code>），检查文本是否与自身的 <code>authPass</code> 完全相同。</li>
+<li>正确时：设备将 AUTH 的<b>值</b>设为 <code>AES("&lt;random+1&gt;-&lt;authPass&gt;")</code>（例如 <code>4822-my-auth-pass</code>），将该连接标记为已认证，<b>然后</b>在 AUTH 上发送一条<b>通知</b>。通知内容会被忽略（例如 <code>ok</code>），仅表示"应答已就绪"。</li>
+<li>应用随后<b>读取</b> AUTH 并检查应答。如果值为空，会再次读取（共 3 次，间隔 1 秒）。</li>
+<li>authPass 错误时：将 AUTH 的值设为空（或保持不变），仍然发送通知。应用报告 <code>AUTH_FAILED</code>。不要将该连接标记为已认证。</li></ol>
+<div class="warn">必须<b>先</b>设置 AUTH 的值<b>再</b>发送通知：应用在收到通知后立即读取。应答为 <code>random + 1</code> 和相同的 authPass，使用相同的密钥 / IV 加密。如果设备不发送通知，应用会一直等到超时（10 秒）后失败。</div>
+<p>未认证的连接应拒绝步骤 3b 和步骤 4（对 Wi-Fi 扫描返回 <code>{}</code>，对配置返回 <code>{"status":"failed","code":10007}</code>）。</p>
+<p><b>测试向量</b>（仅为测试用密钥和 IV，不是真实值）：</p>
+<pre>Test key  (ASCII, 32 bytes): 0123456789abcdef0123456789abcdef
+Test IV   (hex, 16 bytes)  : 000102030405060708090a0b0c0d0e0f
+authPass                   : my-auth-pass
+
+App  -&gt; AUTH (write)  plain : 4821-my-auth-pass
+                      cipher: 501accd0dd47e635f8c60cf4198dcba9c9255d0ae318e10a60546831ca34a6ae
+Device AUTH (read)    plain : 4822-my-auth-pass
+                      cipher: 6fec13866c19d6dca9a06e9d4bfa7c2f8a93eba559d67df2fb252de776ea0dcf
+
+Check: printf '4821-my-auth-pass' | openssl enc -aes-256-cbc \
+        -K 3031323334353637383961626364656630313233343536373839616263646566 \
+        -iv 000102030405060708090a0b0c0d0e0f | xxd -p</pre>
+<pre>// Pseudo-code (C). aes_cbc_decrypt / aes_cbc_encrypt: AES-256-CBC, PKCS#7 padding,
+// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV received from Olli).
+static uint8_t auth_buf[64]; static size_t auth_len = 0;
+static bool authenticated = false;            // reset on every new BLE connection
+
+void on_auth_write(const uint8_t *data, size_t len) {          // write to AUTH
+    if (auth_len + len &gt; sizeof auth_buf) auth_len = 0;        // garbage: start again
+    memcpy(auth_buf + auth_len, data, len); auth_len += len;
+    if (auth_len % 16 != 0) return;                            // wait for the rest
+
+    char plain[64]; int n = aes_cbc_decrypt(AES_KEY, AES_IV, auth_buf, auth_len, plain);
+    if (n &lt; 0) return;                                         // not complete yet / not our key
+    auth_len = 0;
+    plain[n] = 0;                                              // "&lt;random&gt;-&lt;authPass&gt;"
+    char *dash = strchr(plain, '-');
+    int  rnd   = dash ? atoi(plain) : -1;
+    bool ok    = dash &amp;&amp; rnd &gt;= 1000 &amp;&amp; rnd &lt;= 9999 &amp;&amp; strcmp(dash + 1, AUTH_PASS) == 0;
+
+    if (ok) {
+        char answer[64]; snprintf(answer, sizeof answer, "%d-%s", rnd + 1, AUTH_PASS);
+        uint8_t cipher[64]; int c = aes_cbc_encrypt(AES_KEY, AES_IV, answer, strlen(answer), cipher);
+        gatt_set_value(AUTH_UUID, cipher, c);                  // 1. value the app will READ
+        authenticated = true;
+    } else {
+        gatt_set_value(AUTH_UUID, NULL, 0);                    // empty: the app reports AUTH_FAILED
+        authenticated = false;
+    }
+    gatt_notify(AUTH_UUID, (const uint8_t *)"ok", 2);          // 2. then NOTIFY (content ignored)
+}</pre>
+
+<h3 id="ble-3b">步骤 3b · Wi-Fi 列表</h3>
+<ol><li>应用在 <b>SCAN_WIFI</b> 上启用通知并写入以下命令（可能分多个包到达：请重组为 JSON 对象）：</li></ol>
+<pre>{<span class="s">"params"</span>:{<span class="s">"scan_wifi"</span>:1}}</pre>
+<ol start="2"><li>设备扫描周围的 Wi-Fi 网络（建议在约 5 秒内完成），并通过 <b>SCAN_WIFI</b> 通知返回结果：</li></ol>
+<pre>{<span class="s">"status"</span>:<span class="s">"ok"</span>,<span class="s">"results"</span>:[
+  {<span class="s">"ssid"</span>:<span class="s">"HomeWifi"</span>,<span class="s">"signal"</span>:-42,<span class="s">"public"</span>:false},
+  {<span class="s">"ssid"</span>:<span class="s">"Cafe Free"</span>,<span class="s">"signal"</span>:-71,<span class="s">"public"</span>:true}
+]}</pre>
+<ul><li><code>status</code>：任意文本，例如 <code>"ok"</code>。<b>JSON 必须以 <code>{"status":</code> 开头</b>：应用从第一条包含 <code>"status"</code> 的通知开始收集应答。</li>
+<li><code>results</code>：每个网络一个对象。<code>ssid</code>（文本，非空；隐藏网络会被忽略），<code>signal</code>（数字：RSSI，单位 dBm，例如 <code>-42</code>，或 0–100 的百分比），<code>public</code>（<code>true</code> = 无密码的开放网络，<code>false</code> = 需要密码）。</li>
+<li>只发送设备能连接的网络（例如仅 2.4 GHz），每个 SSID 一条（保留信号最强的），最多约 30 个，以保持应答简短。</li>
+<li><b>多条通知</b>：将 JSON 文本按顺序拆成每段最多 <code>MTU − 3</code> 字节发送。应用会拼接直到大括号配对。允许在每段末尾填充 NUL 字节（0x00）。不要把一个多字节 UTF-8 字符拆到两条通知中。</li>
+<li>设备可以先回显命令（<code>{"params":{"scan_wifi":1}}</code>）：应用会忽略。</li>
+<li>扫描失败：通知 <code>{}</code>。应用报告 <code>WIFI_LIST_FAILED</code>，可能在 2 秒后再次请求。</li></ul>
+
+<h3 id="ble-4">步骤 4 · 配置</h3>
+<ol><li>应用在 <b>CONNECT_WIFI</b> 上启用通知，并将包在 <code>params</code> 中的配置数据按 <code>packageLength</code> 字节（默认 200）分包写入：约 2 KB，即<b>约 10 个包</b>。请重组为 JSON 对象（统计字符串外的大括号，见上方代码），然后解析。</li></ol>
+<pre>{<span class="s">"params"</span>: {
+  <span class="s">"ssid"</span>: <span class="s">"HomeWifi"</span>,
+  <span class="s">"password"</span>: <span class="s">"s3cret-pass"</span>,
+  <span class="s">"serial_number"</span>: <span class="s">"ACME-esp32s3-a1b2c3d4e5f6"</span>,
+  <span class="s">"environment"</span>: <span class="s">"staging"</span>,
+  <span class="s">"mqtt_url"</span>: <span class="s">"mqtts://mqtt-sg.buddyos.ai:1883"</span>,
+  <span class="s">"mqtt_token"</span>: <span class="s">"eyJhbGciOiJIUzI1NiIs..."</span>,
+  <span class="s">"application_id"</span>: <span class="s">"0b7e..."</span>,
+  <span class="s">"access_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"refresh_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"expires_at"</span>: <span class="s">"2026-12-09T13:00:00Z"</span>,
+  <span class="s">"voice_url"</span>: <span class="s">"wss://.../v1/device/voice/stream"</span>,
+  <span class="s">"language"</span>: <span class="s">"en-us"</span>,
+  <span class="s">"timezone"</span>: <span class="s">"Asia/Ho_Chi_Minh"</span>,
+  <span class="s">"date_time"</span>: <span class="s">"2026.12.09-10:22:23"</span>
+}}</pre>
+<p>各字段说明见 <a href="#fields">配置字段</a>。</p>
+<ol start="2"><li>设备检查字段（缺少必填字段或为空：返回错误，见 <a href="#errors">错误码</a>），并连接 Wi-Fi 网络 <code>ssid</code> / <code>password</code>。</li>
+<li>已连接 Wi-Fi 且可访问互联网：在 CONNECT_WIFI 上通知</li></ol>
+<pre>{<span class="s">"status"</span>:<span class="s">"connected"</span>}</pre>
+<ol start="4"><li>设备使用收到的参数向 BuddyOS 服务器注册（见 <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">BuddyOS device onboarding</a>）。注册成功：通知</li></ol>
+<pre>{<span class="s">"id"</span>:123,<span class="s">"device_id"</span>:<span class="s">"ACME-esp32s3-a1b2c3d4e5f6"</span>}</pre>
+<ul><li><code>id</code>：大于 0 的整数（<code>int</code>，JSON 数字，不是字符串），设备在服务器上的 id。<code>device_id</code>：序列号。应用将二者作为配置结果显示给用户。</li>
+<li>任何错误：通知 <code>{"status":"failed","code":&lt;设备错误码&gt;}</code>（见 <a href="#errors">错误码</a>），例如 Wi-Fi 密码错误时 <code>{"status":"failed","code":10002}</code>。</li></ul>
+<div class="warn">应用只理解这 3 种消息：<code>{"status":"connected"}</code>、<code>{"id":..,"device_id":..}</code> 和 <code>{"status":"failed","code":..}</code>。其他任何 <code>status</code>（例如 <code>"connecting"</code>）都会被视为错误。每条消息都是一个完整的 JSON 对象（需要时拆分为多条 <code>MTU − 3</code> 字节的通知）。整个步骤（连接 Wi-Fi + 注册）必须在 60 秒内完成。</div>
+<ul><li>收到 <code>id</code> 通知后应用会断开连接。请保存 Wi-Fi 和服务器参数，停止 BLE 广播并退出配置模式。</li>
+<li>出错后应用保持连接：用户可以修改密码并在同一连接上再次发送步骤 4。请保持可连接并接受新的配置命令。</li>
+<li>设备可以回显收到数据的开头部分：应用会忽略。</li>
+<li><b>更换 Wi-Fi</b>（设备已注册）：应用发送相同的命令；设备连接新网络并通知 <code>{"status":"connected"}</code>。应用收到 <code>connected</code> 后停止等待；设备保持原有注册。</li></ul>
+
+<h2 id="ap">方式 2 · Wi-Fi 热点</h2>
+<p><b>时序（方式 2）</b></p>
+<pre>App (SDK)                                   Device (firmware), AP "&lt;PREFIX&gt;-&lt;serial&gt;"
+  | 2. join AP (WPA2, "password"), DHCP ---------&gt;| gateway e.g. 192.168.4.1, port 8080
+  | 3. GET  /wifi-manager -----------------------&gt;| scan Wifi
+  |&lt;-------- 200 {"status":"ok","results":[..]} --|
+  | 4. POST /wifi-manager {setup fields} --------&gt;| join Wifi (AP stays on)
+  |&lt;------------------ 200 {"status":"connected"} |
+  |    POST /wifi-manager (same body, every 0.5 s)| register with BuddyOS
+  |&lt;------------ 200 {"status":"connected"} ...   |
+  |&lt;------------- 200 {"id":123,"device_id":".."} |
+  |    POST /wifi-manager/turn-off --------------&gt;| answer, then turn the AP off
+  |    {"action":"turn_off"}                      |</pre>
+
+<h3 id="ap-1">步骤 1 · 热点</h3>
+<ul><li>在配置模式下，启动 Wi-Fi 热点（2.4 GHz），SSID 为 <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code>（与 BLE 相同的命名规则，最多 32 字节）。</li>
+<li>安全方式 WPA2-PSK，默认密码 <code>password</code>（应用可以传入其他密码，建议按产品可配置）。</li>
+<li>运行 DHCP 服务器。设备作为网关（DHCP 选项 3，路由器），例如 <code>192.168.4.1</code>。应用将所有请求发送到 <code>http://&lt;gateway&gt;:8080</code>。</li>
+<li>热点不需要互联网（Android 可能提示"无法访问互联网"：SDK 已处理）。</li></ul>
+
+<h3 id="ap-2">步骤 2 · 连接</h3>
+<ul><li>手机连接热点（Android 10+ 需用户在系统对话框中确认），通过 DHCP 获取地址并读取网关地址。</li>
+<li>在网关地址的 <b>8080</b> 端口运行 HTTP/1.1 服务器，明文（无 TLS）。请求和应答均为 JSON，<code>Content-Type: application/json; charset=utf-8</code>，并带 <code>Content-Length</code>。</li>
+<li>此方式没有 AES 认证：由热点密码保护。</li></ul>
+
+<h3 id="ap-3">步骤 3 · Wi-Fi 列表</h3>
+<p><code>GET /wifi-manager</code> → <code>200</code>，HTTP body 中为与 BLE（步骤 3b）相同的 JSON：</p>
+<pre>{<span class="s">"status"</span>:<span class="s">"ok"</span>,<span class="s">"results"</span>:[
+  {<span class="s">"ssid"</span>:<span class="s">"HomeWifi"</span>,<span class="s">"signal"</span>:-42,<span class="s">"public"</span>:false},
+  {<span class="s">"ssid"</span>:<span class="s">"Cafe Free"</span>,<span class="s">"signal"</span>:-71,<span class="s">"public"</span>:true}
+]}</pre>
+<ul><li>扫描时保持热点开启（AP + station 模式）。10 秒内应答。</li>
+<li>错误：返回非 2xx 的 HTTP 状态码，或 body 不是 Wi-Fi 列表：应用报告 <code>WIFI_LIST_FAILED</code>，可能再次请求。</li></ul>
+
+<h3 id="ap-4">步骤 4 · 配置</h3>
+<p><code>POST /wifi-manager</code>，配置字段为<b>扁平</b>结构（不包在 <code>params</code> 中）：字段与 BLE 相同（<a href="#fields">配置字段</a>）。</p>
+<pre>{
+  <span class="s">"ssid"</span>: <span class="s">"HomeWifi"</span>,
+  <span class="s">"password"</span>: <span class="s">"s3cret-pass"</span>,
+  <span class="s">"serial_number"</span>: <span class="s">"ACME-esp32s3-a1b2c3d4e5f6"</span>,
+  <span class="s">"environment"</span>: <span class="s">"staging"</span>,
+  <span class="s">"mqtt_url"</span>: <span class="s">"mqtts://mqtt-sg.buddyos.ai:1883"</span>,
+  <span class="s">"mqtt_token"</span>: <span class="s">"eyJhbGciOiJIUzI1NiIs..."</span>,
+  <span class="s">"application_id"</span>: <span class="s">"0b7e..."</span>,
+  <span class="s">"access_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"refresh_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"expires_at"</span>: <span class="s">"2026-12-09T13:00:00Z"</span>,
+  <span class="s">"voice_url"</span>: <span class="s">"wss://.../v1/device/voice/stream"</span>,
+  <span class="s">"language"</span>: <span class="s">"en-us"</span>,
+  <span class="s">"timezone"</span>: <span class="s">"Asia/Ho_Chi_Minh"</span>,
+  <span class="s">"date_time"</span>: <span class="s">"2026.12.09-10:22:23"</span>
+}</pre>
+<ol><li>连接家庭 Wi-Fi 期间<b>保持热点开启</b>（AP + station 同时工作）：应用直到最后都通过热点与设备通信。</li>
+<li>知道 Wi-Fi 连接结果后再应答第一个 POST：<code>200 {"status":"connected"}</code>，或错误。</li>
+<li>然后向 BuddyOS 注册。在此期间应用<b>每 0.5 秒重复发送相同的 POST</b>。重复的相同 POST 不能让设备重新开始连接 Wi-Fi：返回当前状态，注册中返回 <code>{"status":"connected"}</code>，完成后返回 <code>200 {"id":123,"device_id":"ACME-esp32s3-a1b2c3d4e5f6"}</code>。</li>
+<li>错误：<code>200 {"status":"failed","code":10002}</code>（或返回错误 HTTP 状态码，body 为 <code>{"code":10002}</code>）。</li>
+<li>随后应用发送 <code>POST /wifi-manager/turn-off</code>，body 为 <code>{"action":"turn_off"}</code>。返回 <code>200 {}</code>，然后关闭热点（应用等待 2 秒后离开热点网络）。</li></ol>
+<p>应用理解的 3 种应答与 BLE 相同，整个步骤必须在 60 秒内完成，更换 Wi-Fi 的流程也相同（应用在 <code>connected</code> 后停止）。</p>
+
+<h2 id="fields">配置字段</h2>
+<p>应用在步骤 4 发送以下全部字段（BLE：在 <code>params</code> 中；AP：扁平结构）。设备连接 Wi-Fi 和 BuddyOS 需要全部字段：请全部视为必填。这些值来自 BuddyOS 的设备 onboarding（token、MQTT、voice）和用户输入（Wi-Fi）。</p>
+<table>
+<tr><th>字段</th><th>类型 / 格式</th><th>示例</th><th>含义</th></tr>
+<tr><td><code>ssid</code></td><td>string</td><td><code>HomeWifi</code></td><td>用户选择的 Wi-Fi 网络。缺少：错误 10001。</td></tr>
+<tr><td><code>password</code></td><td>string</td><td><code>s3cret-pass</code></td><td><code>ssid</code> 的密码，开放网络为 <code>""</code>。</td></tr>
+<tr><td><code>serial_number</code></td><td>string</td><td><code>ACME-esp32s3-a1b2c3d4e5f6</code></td><td>设备序列号（设备名称），与 BuddyOS 中一致。</td></tr>
+<tr><td><code>environment</code></td><td>string</td><td><code>staging</code></td><td>BuddyOS 环境（<code>staging</code>、<code>production</code>…）。</td></tr>
+<tr><td><code>mqtt_url</code></td><td>string，URL</td><td><code>mqtts://mqtt-sg.buddyos.ai:1883</code></td><td>BuddyOS 的 MQTT 服务器。</td></tr>
+<tr><td><code>mqtt_token</code></td><td>string</td><td><code>eyJhbGciOiJIUzI1NiIs…</code></td><td>MQTT 连接使用的 token。</td></tr>
+<tr><td><code>application_id</code></td><td>string</td><td><code>0b7e…</code></td><td>BuddyOS 应用 ID。</td></tr>
+<tr><td><code>access_token</code></td><td>string</td><td><code>eyJhbGci…</code></td><td>设备访问 BuddyOS API 的 access token。缺少：错误 10003。</td></tr>
+<tr><td><code>refresh_token</code></td><td>string</td><td><code>eyJhbGci…</code></td><td>在 <code>expires_at</code> 之前获取新的 access token（见 BuddyOS 文档）。</td></tr>
+<tr><td><code>expires_at</code></td><td>string，ISO-8601 UTC</td><td><code>2026-12-09T13:00:00Z</code></td><td><code>access_token</code> 的过期时间。</td></tr>
+<tr><td><code>voice_url</code></td><td>string，URL</td><td><code>wss://…/v1/device/voice/stream</code></td><td>语音流服务器。</td></tr>
+<tr><td><code>language</code></td><td>string，语言标签</td><td><code>en-us</code></td><td>设备语言，不区分大小写（<code>en-us</code>、<code>vi-VN</code>…）。</td></tr>
+<tr><td><code>timezone</code></td><td>string，IANA 时区</td><td><code>Asia/Ho_Chi_Minh</code></td><td>设备时区。</td></tr>
+<tr><td><code>date_time</code></td><td>string <code>yyyy.MM.dd-HH:mm:ss</code></td><td><code>2026.12.09-10:22:23</code></td><td><code>timezone</code> 的当前本地时间，用于在使用 TLS 前设置时钟。</td></tr>
+</table>
+<ul><li><b>忽略未知字段</b>：新版本应用可能发送更多字段。</li>
+<li>字符串为 UTF-8 JSON 字符串：需要解码转义字符（<code>\"</code>、<code>\\</code>、<code>\uXXXX</code>）。SSID 可能包含空格、引号或非拉丁字符。</li>
+<li>正式版本中切勿将密码或 token 写入日志或调试串口。</li></ul>
+
+<h2 id="errors">设备错误码</h2>
+<p>步骤 4 的失败使用 <code>{"status":"failed","code":&lt;错误码&gt;}</code> 报告。应用会向用户显示该错误码并写入日志（应用中的 <code>OlliDeviceErrorCode</code>）。</p>
+<table>
+<tr><th>错误码</th><th>应用中的名称</th><th>何时发送</th><th>应用结果</th></tr>
+<tr><td><code>10001</code></td><td>WIFI_MISSED_SSID</td><td>缺少 <code>ssid</code> 或为空</td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10002</code></td><td>WIFI_WRONG_PASSWORD</td><td>Wi-Fi 认证失败（密码错误）</td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10003</code></td><td>SERVER_MISSED_ACCESS_TOKEN</td><td>缺少 <code>access_token</code> 或为空</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+<tr><td><code>10004</code></td><td>WIFI_NOT_FOUND</td><td>设备找不到 <code>ssid</code></td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10005</code></td><td>SERVER_REGISTER_DEVICE_FAILED</td><td>BuddyOS 服务器拒绝注册（例如 token 无效或过期）</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+<tr><td><code>10006</code></td><td>WIFI_CONNECT_INTERNET_FAILED</td><td>已连接 Wi-Fi 但无法访问互联网（无 IP / DNS / 路由）</td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10007</code></td><td>ERROR_DEFAULT</td><td>其他错误（缺少其他必填字段、格式错误、未认证…）</td><td>SETUP_FAILED</td></tr>
+<tr><td><code>10008</code></td><td>SERVER_UNREACHABLE</td><td>可以上网但无法连接 BuddyOS 服务器（MQTT / API）</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+<tr><td><code>10009</code></td><td>SERVER_REGISTER_DEVICE_TIMEOUT</td><td>注册未能按时完成</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+</table>
+<p>请发送最准确的错误码。出错后保持配置模式，并接受新的步骤 4（用户可能会修改 Wi-Fi 密码）。</p>
+
+<h2 id="timing">超时时间</h2>
+<table>
+<tr><th>步骤</th><th>蓝牙</th><th>Wi-Fi 热点</th><th>设备需要按时完成的事项</th></tr>
+<tr><td>1. 扫描</td><td>5 秒</td><td>15 秒</td><td>正在广播 BLE / 开启热点</td></tr>
+<tr><td>2. 连接</td><td>10 秒</td><td>10 秒（Android 11+），50 秒（更早版本）</td><td>接受连接 / 分配 DHCP</td></tr>
+<tr><td>3. Wi-Fi 列表</td><td>10 秒</td><td>10 秒</td><td>BLE：认证 + 扫描 + 应答。AP：应答 GET</td></tr>
+<tr><td>4. 配置</td><td>60 秒</td><td>60 秒</td><td>连接 Wi-Fi + 注册，发送最终应答</td></tr>
+</table>
+<p>以上为 SDK 每次尝试的默认值；应用可以修改并重试。请远早于这些时限给出应答。</p>
+
+<h2 id="testing">测试与日志</h2>
+<ul><li>使用 Olli 示例应用测试（请向 Olli 索取）：它以两种方式运行 4 个步骤并显示详细日志（<b>Share</b> 可将日志作为文本文件分享）。</li>
+<li>蓝牙认证：日志显示 <code>Auth 1/4</code>（启用通知）… <code>Auth 4/4</code>（读取并检查）。失败时会说明原因：超时前没有通知（设备无法解密请求：AES 密钥 / IV 或 authPass 不同）、<code>cannot be decrypted</code>（密钥 / IV 不同）、<code>authPass does not match</code>、<code>answered number X, expected Y</code>。</li>
+<li>步骤 4：日志显示 <code>Setup data sent: …</code>（token 仅显示长度）以及设备的每条应答，例如 <code>Device answer: {"status":"connected"}</code>。</li>
+<li>使用真实密钥测试之前，先用上面的测试向量验证您的 AES 代码。</li></ul>
+
+<h2 id="checklist">检查清单</h2>
+<ol><li>名称 <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code>（BLE Complete Local Name / 热点 SSID）。</li><li>GATT 服务 + AUTH（read/write/notify）、SCAN_WIFI 和 CONNECT_WIFI（write/notify），带 CCCD。</li><li>接受 MTU；通知最多 MTU − 3 字节；拼接收到的数据包。</li><li>AUTH：AES-256-CBC PKCS#7，检查 authPass，设置值 <code>random + 1</code>，然后再通知。</li><li>认证前拒绝扫描和配置（BLE）。</li><li>Wi-Fi 列表 JSON 以 <code>{"status":</code> 开头，包含 <code>ssid</code> / <code>signal</code> / <code>public</code>；出错时返回 <code>{}</code>。</li><li>配置：读取全部字段，忽略未知字段，只返回 <code>connected</code> / <code>id</code> / <code>failed + code</code>。</li><li>AP：端口 8080，<code>GET</code> / <code>POST /wifi-manager</code>，重复 POST 幂等，收到 <code>/turn-off</code> 前保持热点开启。</li><li>错误码 10001–10009 与表格一致；出错后接受新的步骤 4。</li><li>日志中不包含任何密钥（authPass、AES 密钥 / IV、Wi-Fi 密码、token）。</li></ol>
+
+<footer>Olli Device Setup SDK · 固件指南 · 闭源，专有软件。</footer>
+
+</main>
+</div>
+<script>
+// Tabs Kotlin / Java
+document.querySelectorAll('.tabs').forEach(function (t) {
+  var btns = t.querySelectorAll('.bar button'), pres = t.querySelectorAll(':scope > pre');
+  btns.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (x, j) { x.classList.toggle('on', i === j); pres[j].hidden = i !== j; });
+    });
+  });
+});
+// Copy buttons
+document.querySelectorAll('pre').forEach(function (p) {
+  var b = document.createElement('button');
+  b.className = 'copy'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    var txt = p.innerText.replace(/Copy$|Copied$/, '').trimEnd();
+    navigator.clipboard.writeText(txt).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1200); });
+  });
+  p.appendChild(b);
+});
+// Sidebar filter
+var links = Array.from(document.querySelectorAll('#toc a')), groups = Array.from(document.querySelectorAll('#toc .grp'));
+document.getElementById('filter').addEventListener('input', function (e) {
+  var q = e.target.value.trim().toLowerCase();
+  if (!q) { links.forEach(function (a) { a.style.display = ''; }); groups.forEach(function (g) { g.style.display = ''; }); return; }
+  links.forEach(function (a) { a.style.display = a.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
+  groups.forEach(function (g) { g.style.display = 'none'; });
+  // Error constants: jump to the error tables
+  if (/^[a-z_]+$/.test(q) && q.indexOf('_') >= 0 || q === 'busy' || q === 'cancelled' || q === 'unknown') {
+    links.forEach(function (a) { if (a.hash === '#OlliErrorCode' || a.hash === '#OlliDeviceErrorCode') a.style.display = ''; });
+  }
+});
+// Active link on scroll
+var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+var spy = new IntersectionObserver(function (entries) {
+  entries.forEach(function (en) {
+    if (!en.isIntersecting) return;
+    links.forEach(function (a) { a.classList.toggle('active', a.hash.slice(1) === en.target.id); });
+  });
+}, { rootMargin: '0px 0px -75% 0px' });
+targets.forEach(function (t) { if (t) spy.observe(t); });
+// Close mobile menu after navigation
+links.forEach(function (a) { a.addEventListener('click', function () { document.querySelector('nav.side').classList.remove('open'); }); });
+</script>
+</body>
+</html>

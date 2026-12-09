@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmware guide – Olli device setup</title>
+<style>
+:root {
+  --bg: #ffffff; --bg2: #f6f7f9; --bg3: #eef0f3; --fg: #1d2129; --fg2: #555e6b; --line: #e2e5ea;
+  --accent: #3367d6; --accent-bg: #eaf0fd; --code-bg: #f4f5f7; --kw: #a626a4; --ty: #0f7b6c; --str: #a3541b; --cm: #8a919c;
+  --ok: #1a7f37; --warn: #9a6700; --warn-bg: #fff8e1; --err: #c62828;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191d; --bg2: #1e2126; --bg3: #262a30; --fg: #e4e6ea; --fg2: #a2a9b4; --line: #31353c;
+    --accent: #7ea6ff; --accent-bg: #23304a; --code-bg: #1f2227; --kw: #d595d4; --ty: #5fc4b3; --str: #e0a46c; --cm: #7d8590;
+    --ok: #57c26f; --warn: #e3b341; --warn-bg: #2e2716; --err: #ff7b72;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--sans); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre { font-family: var(--mono); font-size: 13px; }
+:not(pre) > code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 12px 0; position: relative; }
+pre .copy { position: absolute; top: 6px; right: 6px; font: 12px var(--sans); background: var(--bg); color: var(--fg2); border: 1px solid var(--line); border-radius: 5px; padding: 2px 8px; cursor: pointer; opacity: 0; transition: opacity .15s; }
+pre:hover .copy { opacity: 1; }
+.k { color: var(--kw); } .t { color: var(--ty); } .s { color: var(--str); } .c { color: var(--cm); font-style: italic; }
+
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+nav.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: var(--bg2); padding: 20px 14px 40px; }
+nav.side .brand { font-weight: 600; font-size: 15px; margin: 0 6px 4px; }
+nav.side .ver { color: var(--fg2); font-size: 12px; margin: 0 6px 14px; }
+nav.side .lang { display: flex; gap: 4px; margin: 0 6px 12px; }
+nav.side .lang a { padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg2); }
+nav.side .lang a.on { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+nav.side input { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px var(--sans); margin-bottom: 12px; }
+nav.side .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg2); margin: 16px 6px 4px; font-weight: 600; }
+nav.side a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--fg); font-size: 13.5px; }
+nav.side a.sub { padding-left: 20px; font-family: var(--mono); font-size: 12.5px; color: var(--fg2); }
+nav.side a:hover { background: var(--bg3); text-decoration: none; }
+nav.side a.active { background: var(--accent-bg); color: var(--accent); }
+
+main { padding: 32px 48px 120px; max-width: 980px; }
+h1 { font-size: 30px; margin: 0 0 6px; line-height: 1.25; }
+h2 { font-size: 23px; margin: 56px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 18px; margin: 36px 0 8px; font-family: var(--mono); font-weight: 600; }
+h3 .tag, h2 .tag { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; border-radius: 4px; padding: 2px 7px; margin-left: 8px; vertical-align: 3px; }
+.tag.fn { background: var(--accent-bg); color: var(--accent); }
+.tag.cls { background: #e6f4ea; color: var(--ok); }
+.tag.en { background: #f3e8fd; color: #8e44ad; }
+.tag.it { background: #fff4e0; color: var(--warn); }
+@media (prefers-color-scheme: dark) { .tag.cls { background: #1d3325; } .tag.en { background: #33233f; color: #d2a8ff; } .tag.it { background: #3a2e17; } }
+.lead { color: var(--fg2); font-size: 16px; margin: 0 0 18px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.meta span, .meta a { background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 13px; color: var(--fg); }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--bg2); font-weight: 600; }
+td code { white-space: nowrap; }
+.wrap code { white-space: normal; }
+.sig { margin: 10px 0; }
+.sig .lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--fg2); margin-bottom: -6px; }
+.note, .warn { border-left: 4px solid var(--accent); background: var(--accent-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 14px 0; font-size: 14px; }
+.warn { border-color: var(--warn); background: var(--warn-bg); }
+.note p, .warn p { margin: 4px 0; }
+ul { padding-left: 22px; } li { margin: 3px 0; }
+.req { color: var(--err); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.opt { color: var(--fg2); font-size: 12px; white-space: nowrap; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.steps div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg2); font-size: 13.5px; }
+.steps b { display: block; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.steps code { font-size: 12.5px; }
+.tabs { margin: 12px 0; }
+.tabs .bar { display: flex; gap: 4px; }
+.tabs button { font: 600 12.5px var(--sans); border: 1px solid var(--line); border-bottom: none; background: var(--bg2); color: var(--fg2); padding: 5px 14px; border-radius: 6px 6px 0 0; cursor: pointer; }
+.tabs button.on { background: var(--code-bg); color: var(--fg); }
+.tabs pre { margin-top: 0; border-top-left-radius: 0; }
+.tabs pre[hidden] { display: none; }
+footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+.menu-btn { display: none; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  nav.side { position: fixed; z-index: 10; width: 280px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.25); }
+  nav.side.open { transform: none; }
+  main { padding: 64px 18px 80px; }
+  .menu-btn { display: block; position: fixed; top: 12px; left: 12px; z-index: 11; font: 600 13px var(--sans); background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+  .steps { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<button class="menu-btn" onclick="document.querySelector('nav.side').classList.toggle('open')">☰ Contents</button>
+<div class="layout">
+<nav class="side">
+  <div class="brand">Olli Device Setup SDK</div>
+  <div class="ver">Firmware guide · SDK v1.1.1</div>
+  <div class="lang"><a class="on" href="index.html">English</a><a href="vi.html">Tiếng Việt</a><a href="zh-CN.html">简体中文</a></div>
+  <input id="filter" type="search" placeholder="Search… (e.g. AUTH, 10002)">
+  <div id="toc">
+    <div class="grp">Getting started</div>
+    <a href="#overview">Overview</a>
+    <a href="#values">Values you receive</a>
+    <a href="#naming">Device name</a>
+    <div class="grp">Method 1 · Bluetooth (BLE)</div>
+    <a class="sub" href="#ble-1">Step 1 · Advertise</a>
+    <a class="sub" href="#ble-2">Step 2 · Connect (GATT)</a>
+    <a class="sub" href="#ble-3a">Step 3a · Authenticate</a>
+    <a class="sub" href="#ble-3b">Step 3b · Wifi list</a>
+    <a class="sub" href="#ble-4">Step 4 · Setup</a>
+    <div class="grp">Method 2 · Wifi access point</div>
+    <a class="sub" href="#ap-1">Step 1 · Access point</a>
+    <a class="sub" href="#ap-2">Step 2 · Connect</a>
+    <a class="sub" href="#ap-3">Step 3 · Wifi list</a>
+    <a class="sub" href="#ap-4">Step 4 · Setup</a>
+    <div class="grp">Reference</div>
+    <a href="#fields">Setup fields</a>
+    <a href="#errors">Device error codes</a>
+    <a href="#timing">Timeouts</a>
+    <a href="#testing">Testing & logs</a>
+    <a href="#checklist">Checklist</a>
+  </div>
+</nav>
+<main>
+
+<h1>Firmware guide – setting up a device with the Olli SDK</h1>
+<p class="lead">What the device firmware must do so that a mobile app using the Olli Device Setup SDK can set it up: two methods, 4 steps each, with every message, format, timing and error code the app expects.</p>
+<div class="meta">
+  <span>SDK v1.1.1</span>
+  <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">BuddyOS · Device onboarding</a>
+</div>
+
+<h2 id="overview">Overview</h2>
+<p>The app (with the Olli Device Setup SDK) and the device follow the same 4 steps with both methods:</p>
+<ol><li><b>Find the device</b> by its name <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code>.</li>
+<li><b>Connect</b> to it.</li>
+<li><b>Get the Wifi networks</b> the device can see, so the user picks one (over BLE, the device first checks that the app is allowed: authentication).</li>
+<li><b>Send the setup data</b> (Wifi + BuddyOS server values): the device joins the Wifi, registers with the BuddyOS server and reports the result.</li></ol>
+<p><b>Method 1, Bluetooth Low Energy (BLE), is the preferred one.</b> Method 2, the device Wifi access point (AP mode), is the alternative for devices or phones without BLE. A device can support both; the app chooses.</p>
+<div class="note">How the device registers with the BuddyOS server (step 4) is described in the BuddyOS documentation: <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">Device onboarding</a>. This guide covers the exchange between the app and the device.</div>
+
+<h2 id="values">Values you receive</h2>
+<p>The firmware needs these values. They are the same for all devices of an organization:</p>
+<table>
+<tr><th>Value</th><th>Example</th><th>Used for</th><th>Given by</th></tr>
+<tr><td>PREFIX (organization code)</td><td><code>ACME</code></td><td>Device name, BLE and AP</td><td>BuddyOS (your organization)</td></tr>
+<tr><td>authPass</td><td><code>&lt;auth pass&gt;</code></td><td>BLE authentication (step 3a)</td><td>BuddyOS</td></tr>
+<tr><td>serviceUuid</td><td><code>xxxxxxxx-xxxx-…-…e0</code></td><td>BLE GATT service</td><td>BuddyOS</td></tr>
+<tr><td>authUuid</td><td><code>…e2</code></td><td>BLE characteristic AUTH</td><td>BuddyOS</td></tr>
+<tr><td>scanWifiUuid</td><td><code>…e1</code></td><td>BLE characteristic SCAN_WIFI</td><td>BuddyOS</td></tr>
+<tr><td>connectWifiUuid</td><td><code>…e3</code></td><td>BLE characteristic CONNECT_WIFI</td><td>BuddyOS</td></tr>
+<tr><td>AES_KEY</td><td>32 ASCII characters</td><td>BLE authentication (AES-256 key)</td><td>Olli, sent directly to the firmware developer</td></tr>
+<tr><td>AES_IV</td><td>16 bytes</td><td>BLE authentication (AES IV)</td><td>Olli, sent directly to the firmware developer</td></tr>
+<tr><td>AP password</td><td><code>password</code></td><td>Wifi AP (method 2), default</td><td>Fixed default</td></tr>
+</table>
+<div class="warn">The app gets PREFIX, authPass and the 4 UUIDs from BuddyOS for the organization and passes them to the SDK (<code>OlliBleConfig</code>). They must be exactly the same in the firmware. Never publish authPass, AES_KEY or AES_IV (not in a public repository, not in logs).</div>
+
+<h2 id="naming">Device name</h2>
+<p>With both methods the device is found by its name: <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code>, for example <code>ACME-esp32s3-a1b2c3d4e5f6</code>.</p>
+<ul><li><code>PREFIX</code> = the organization code, exactly (same case), then one <code>-</code>. The app lists only devices whose name starts with <code>PREFIX-</code>.</li>
+<li><code>serial_number</code> = the unique serial of the device (letters, digits, <code>-</code>, <code>_</code>). The full name is also the <code>serial_number</code> the app sends back in step 4.</li>
+<li>Keep it short: the BLE name must fit in the advertising data (see step 1), the AP SSID is at most 32 bytes.</li></ul>
+
+<h2 id="ble">Method 1 · Bluetooth (BLE)</h2>
+<p><b>Sequence (method 1)</b></p>
+<pre>App (SDK)                                   Device (firmware)
+  | 1. scan: name = "&lt;PREFIX&gt;-&lt;serial&gt;"           | advertising
+  | 2. connect GATT, request MTU 517 ------------&gt;|
+  | 3a. enable notify on AUTH (CCCD) ------------&gt;|
+  |     write AES("&lt;rand&gt;-&lt;authPass&gt;") ----------&gt;| decrypt, check authPass
+  |&lt;------------------------- notify AUTH (any) --| value AUTH = AES("&lt;rand+1&gt;-&lt;authPass&gt;")
+  |     read AUTH -------------------------------&gt;|
+  |&lt;--------------- AES("&lt;rand+1&gt;-&lt;authPass&gt;") ---|
+  | 3b. enable notify on SCAN_WIFI --------------&gt;|
+  |     write {"params":{"scan_wifi":1}} --------&gt;| scan Wifi
+  |&lt;------- notify {"status":"ok","results":[..]} | (several notifications)
+  | 4.  enable notify on CONNECT_WIFI -----------&gt;|
+  |     write {"params":{ ...setup... }} --------&gt;| join Wifi
+  |&lt;------------------ notify {"status":"connected"}
+  |                                               | register with BuddyOS
+  |&lt;------------- notify {"id":123,"device_id":".."}
+  | disconnect                                    | stop advertising</pre>
+
+<h3 id="ble-1">Step 1 · Advertise</h3>
+<ul><li>Advertise as a <b>connectable</b> BLE peripheral while the device is in setup mode (first boot, or after a reset by the user).</li>
+<li>Put the full name <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code> as <b>Complete Local Name</b> (AD type 0x09) in the advertising data or in the scan response. The app reads the name from the advertising data (it does not connect to read it). If the name does not fit in the 31-byte advertising packet, put it in the scan response.</li>
+<li>Recommended: also advertise the service UUID (<code>serviceUuid</code>) in the scan response, and use an advertising interval of 100 ms or less so the device is found in the 5 s scan of the app.</li></ul>
+
+<h3 id="ble-2">Step 2 · Connect (GATT)</h3>
+<p>Expose one GATT <b>service</b> <code>serviceUuid</code> with 3 characteristics:</p>
+<table>
+<tr><th>Characteristic</th><th>UUID</th><th>Properties</th><th>Use</th></tr>
+<tr><td>AUTH</td><td><code>authUuid</code></td><td>Read, Write, Notify (+ CCCD 0x2902)</td><td>Step 3a: authentication</td></tr>
+<tr><td>SCAN_WIFI</td><td><code>scanWifiUuid</code></td><td>Write, Notify (+ CCCD 0x2902)</td><td>Step 3b: Wifi list</td></tr>
+<tr><td>CONNECT_WIFI</td><td><code>connectWifiUuid</code></td><td>Write, Notify (+ CCCD 0x2902)</td><td>Step 4: setup</td></tr>
+</table>
+<ul><li><b>Write</b>: the app uses Write Request (with response) when the characteristic has the Write property, otherwise Write Without Response. Support Write Request.</li>
+<li><b>Notify</b>: before each step the app enables notifications by writing the CCCD (0x2902). Notifications are used, not indications.</li>
+<li><b>MTU</b>: right after connecting, the app requests an MTU of 517. Accept the largest MTU you can. A notification carries at most <code>MTU − 3</code> bytes: split longer answers (see step 3b).</li>
+<li><b>Packets from the app</b>: the app splits what it writes into packets of at most <code>packageLength</code> bytes (200 by default), with no header. Concatenate them (see the JSON re-assembly below).</li>
+<li>Accept one connection at a time. On every new connection reset the authentication state and all receive buffers.</li>
+<li>The app connects by name, with a 10 s timeout. If the link drops, the app has to start again from step 2.</li></ul>
+<pre>// Re-assembles one JSON object written in several packets (SCAN_WIFI, CONNECT_WIFI).
+// Counts braces outside strings, like the app does for the device answers.
+typedef struct { char buf[4096]; size_t len; int depth; bool in_str, esc, started; } json_rx;
+
+/* returns true when buf holds one complete object */
+bool json_rx_feed(json_rx *r, const uint8_t *data, size_t len) {
+    for (size_t i = 0; i &lt; len; i++) {
+        char c = (char)data[i];
+        if (!r-&gt;started) { if (c != '{') continue; r-&gt;started = true; }
+        if (c == 0) continue;                                  // ignore NUL padding
+        if (r-&gt;len + 1 &gt;= sizeof r-&gt;buf) { memset(r, 0, sizeof *r); return false; }
+        r-&gt;buf[r-&gt;len++] = c;
+        if (r-&gt;in_str) { if (r-&gt;esc) r-&gt;esc = false; else if (c == '\\') r-&gt;esc = true; else if (c == '"') r-&gt;in_str = false; continue; }
+        if (c == '"') r-&gt;in_str = true;
+        else if (c == '{') r-&gt;depth++;
+        else if (c == '}' &amp;&amp; --r-&gt;depth == 0) { r-&gt;buf[r-&gt;len] = 0; return true; }
+    }
+    return false;
+}</pre>
+
+<h3 id="ble-3a">Step 3a · Authenticate</h3>
+<p>Before giving the Wifi list, the device checks that the app knows the shared secrets (<code>authPass</code>, <code>AES_KEY</code>, <code>AES_IV</code>).</p>
+<p><b>Cryptography</b>: AES-256-CBC with PKCS#7 padding. Key = the 32 ASCII characters of <code>AES_KEY</code> (as bytes), IV = the 16 bytes of <code>AES_IV</code>, the same for every message. Data is raw binary (no Base64, no hex).</p>
+<ol><li>The app enables notifications on <b>AUTH</b>.</li>
+<li>The app picks a random number <code>random</code> between 1000 and 9999 and <b>writes</b> to AUTH: <code>AES("&lt;random&gt;-&lt;authPass&gt;")</code> (UTF-8 text, for example <code>4821-my-auth-pass</code>). With the default <code>packageLength</code> it is one packet; accept it in several packets too (concatenate until you have a multiple of 16 bytes that decrypts).</li>
+<li>The device decrypts it, takes the number before the first <code>-</code> and the text after it (the authPass can contain <code>-</code>), and checks that the text is exactly its <code>authPass</code>.</li>
+<li>If it is right: the device sets the <b>value</b> of AUTH to <code>AES("&lt;random+1&gt;-&lt;authPass&gt;")</code> (for example <code>4822-my-auth-pass</code>), marks this connection as authenticated, <b>then</b> sends a <b>notification</b> on AUTH. The content of the notification is ignored (for example <code>ok</code>): it only means "the answer is ready".</li>
+<li>The app then <b>reads</b> AUTH and checks the answer. If the value is empty it reads again (3 reads, 1 s apart).</li>
+<li>If the authPass is wrong: set the AUTH value to empty (or do not change it) and notify anyway. The app reports <code>AUTH_FAILED</code>. Do not authenticate the connection.</li></ol>
+<div class="warn">Set the AUTH value <b>before</b> notifying: the app reads right after the notification. Answer with <code>random + 1</code> and the same authPass, encrypted with the same key / IV. If the device does not notify, the app waits until its timeout (10 s) and fails.</div>
+<p>Refuse step 3b and step 4 on a connection that is not authenticated (answer <code>{}</code> to the Wifi scan, and <code>{"status":"failed","code":10007}</code> to the setup).</p>
+<p><b>Test vector</b> (test key and IV only, not the real ones):</p>
+<pre>Test key  (ASCII, 32 bytes): 0123456789abcdef0123456789abcdef
+Test IV   (hex, 16 bytes)  : 000102030405060708090a0b0c0d0e0f
+authPass                   : my-auth-pass
+
+App  -&gt; AUTH (write)  plain : 4821-my-auth-pass
+                      cipher: 501accd0dd47e635f8c60cf4198dcba9c9255d0ae318e10a60546831ca34a6ae
+Device AUTH (read)    plain : 4822-my-auth-pass
+                      cipher: 6fec13866c19d6dca9a06e9d4bfa7c2f8a93eba559d67df2fb252de776ea0dcf
+
+Check: printf '4821-my-auth-pass' | openssl enc -aes-256-cbc \
+        -K 3031323334353637383961626364656630313233343536373839616263646566 \
+        -iv 000102030405060708090a0b0c0d0e0f | xxd -p</pre>
+<pre>// Pseudo-code (C). aes_cbc_decrypt / aes_cbc_encrypt: AES-256-CBC, PKCS#7 padding,
+// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV received from Olli).
+static uint8_t auth_buf[64]; static size_t auth_len = 0;
+static bool authenticated = false;            // reset on every new BLE connection
+
+void on_auth_write(const uint8_t *data, size_t len) {          // write to AUTH
+    if (auth_len + len &gt; sizeof auth_buf) auth_len = 0;        // garbage: start again
+    memcpy(auth_buf + auth_len, data, len); auth_len += len;
+    if (auth_len % 16 != 0) return;                            // wait for the rest
+
+    char plain[64]; int n = aes_cbc_decrypt(AES_KEY, AES_IV, auth_buf, auth_len, plain);
+    if (n &lt; 0) return;                                         // not complete yet / not our key
+    auth_len = 0;
+    plain[n] = 0;                                              // "&lt;random&gt;-&lt;authPass&gt;"
+    char *dash = strchr(plain, '-');
+    int  rnd   = dash ? atoi(plain) : -1;
+    bool ok    = dash &amp;&amp; rnd &gt;= 1000 &amp;&amp; rnd &lt;= 9999 &amp;&amp; strcmp(dash + 1, AUTH_PASS) == 0;
+
+    if (ok) {
+        char answer[64]; snprintf(answer, sizeof answer, "%d-%s", rnd + 1, AUTH_PASS);
+        uint8_t cipher[64]; int c = aes_cbc_encrypt(AES_KEY, AES_IV, answer, strlen(answer), cipher);
+        gatt_set_value(AUTH_UUID, cipher, c);                  // 1. value the app will READ
+        authenticated = true;
+    } else {
+        gatt_set_value(AUTH_UUID, NULL, 0);                    // empty: the app reports AUTH_FAILED
+        authenticated = false;
+    }
+    gatt_notify(AUTH_UUID, (const uint8_t *)"ok", 2);          // 2. then NOTIFY (content ignored)
+}</pre>
+
+<h3 id="ble-3b">Step 3b · Wifi list</h3>
+<ol><li>The app enables notifications on <b>SCAN_WIFI</b> and writes the command (may come in several packets: re-assemble the JSON object):</li></ol>
+<pre>{<span class="s">"params"</span>:{<span class="s">"scan_wifi"</span>:1}}</pre>
+<ol start="2"><li>The device scans the Wifi networks around it (keep the scan under about 5 s) and notifies the result on <b>SCAN_WIFI</b>:</li></ol>
+<pre>{<span class="s">"status"</span>:<span class="s">"ok"</span>,<span class="s">"results"</span>:[
+  {<span class="s">"ssid"</span>:<span class="s">"HomeWifi"</span>,<span class="s">"signal"</span>:-42,<span class="s">"public"</span>:false},
+  {<span class="s">"ssid"</span>:<span class="s">"Cafe Free"</span>,<span class="s">"signal"</span>:-71,<span class="s">"public"</span>:true}
+]}</pre>
+<ul><li><code>status</code>: any text, for example <code>"ok"</code>. <b>Start the JSON with <code>{"status":</code></b>: the app starts collecting the answer at the first notification that contains <code>"status"</code>.</li>
+<li><code>results</code>: one object per network. <code>ssid</code> (text, not empty; hidden networks are skipped), <code>signal</code> (number: RSSI in dBm, for example <code>-42</code>, or a percentage 0–100), <code>public</code> (<code>true</code> = open network without password, <code>false</code> = password needed).</li>
+<li>Send only networks the device can join (for example 2.4 GHz only), one entry per SSID (keep the strongest), at most about 30, to keep the answer small.</li>
+<li><b>Several notifications</b>: send the JSON text in pieces of at most <code>MTU − 3</code> bytes, in order. The app joins them until the braces are balanced. Padding a piece with NUL bytes (0x00) is allowed. Do not cut a multi-byte UTF-8 character between two notifications.</li>
+<li>The device may first echo the command (<code>{"params":{"scan_wifi":1}}</code>): the app ignores it.</li>
+<li>Scan failed: notify <code>{}</code>. The app reports <code>WIFI_LIST_FAILED</code> and may ask again (2 s later).</li></ul>
+
+<h3 id="ble-4">Step 4 · Setup</h3>
+<ol><li>The app enables notifications on <b>CONNECT_WIFI</b> and writes the setup data, wrapped in <code>params</code>, in packets of <code>packageLength</code> bytes (200 by default): about 2 KB, so <b>about 10 packets</b>. Re-assemble the JSON object (braces outside strings, see the code above), then parse it.</li></ol>
+<pre>{<span class="s">"params"</span>: {
+  <span class="s">"ssid"</span>: <span class="s">"HomeWifi"</span>,
+  <span class="s">"password"</span>: <span class="s">"s3cret-pass"</span>,
+  <span class="s">"serial_number"</span>: <span class="s">"ACME-esp32s3-a1b2c3d4e5f6"</span>,
+  <span class="s">"environment"</span>: <span class="s">"staging"</span>,
+  <span class="s">"mqtt_url"</span>: <span class="s">"mqtts://mqtt-sg.buddyos.ai:1883"</span>,
+  <span class="s">"mqtt_token"</span>: <span class="s">"eyJhbGciOiJIUzI1NiIs..."</span>,
+  <span class="s">"application_id"</span>: <span class="s">"0b7e..."</span>,
+  <span class="s">"access_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"refresh_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"expires_at"</span>: <span class="s">"2026-12-09T13:00:00Z"</span>,
+  <span class="s">"voice_url"</span>: <span class="s">"wss://.../v1/device/voice/stream"</span>,
+  <span class="s">"language"</span>: <span class="s">"en-us"</span>,
+  <span class="s">"timezone"</span>: <span class="s">"Asia/Ho_Chi_Minh"</span>,
+  <span class="s">"date_time"</span>: <span class="s">"2026.12.09-10:22:23"</span>
+}}</pre>
+<p>All fields are described in <a href="#fields">Setup fields</a>.</p>
+<ol start="2"><li>The device checks the fields (missing or empty required field: error, see <a href="#errors">error codes</a>) and joins the Wifi network <code>ssid</code> / <code>password</code>.</li>
+<li>Joined, with internet: notify on CONNECT_WIFI</li></ol>
+<pre>{<span class="s">"status"</span>:<span class="s">"connected"</span>}</pre>
+<ol start="4"><li>The device registers with the BuddyOS server with the received values (see <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">BuddyOS device onboarding</a>). Registered: notify</li></ol>
+<pre>{<span class="s">"id"</span>:123,<span class="s">"device_id"</span>:<span class="s">"ACME-esp32s3-a1b2c3d4e5f6"</span>}</pre>
+<ul><li><code>id</code>: an integer (<code>int</code>, a JSON number, not a string) greater than 0, the id of the device on the server. <code>device_id</code>: the serial number. The app shows them to the user as the result of the setup.</li>
+<li>Any error: notify <code>{"status":"failed","code":&lt;device error code&gt;}</code> (see <a href="#errors">error codes</a>), for example <code>{"status":"failed","code":10002}</code> for a wrong Wifi password.</li></ul>
+<div class="warn">Only these 3 messages are understood: <code>{"status":"connected"}</code>, <code>{"id":..,"device_id":..}</code> and <code>{"status":"failed","code":..}</code>. Any other <code>status</code> (for example <code>"connecting"</code>) is taken as an error. Each message is one complete JSON object (split it in several notifications of <code>MTU − 3</code> bytes if needed). The whole step (join + register) must finish within 60 s.</div>
+<ul><li>After the <code>id</code> notification the app disconnects. Save the Wifi and server values, stop BLE advertising and leave setup mode.</li>
+<li>After an error the app keeps the connection: the user can fix the password and send step 4 again on the same connection. Stay connectable and accept a new setup command.</li>
+<li>The device may echo the beginning of the data it received: the app ignores it.</li>
+<li><b>Change Wifi</b> (device already registered): the app sends the same command; join the new network and notify <code>{"status":"connected"}</code>. The app stops waiting after <code>connected</code>; the device keeps its registration.</li></ul>
+
+<h2 id="ap">Method 2 · Wifi access point</h2>
+<p><b>Sequence (method 2)</b></p>
+<pre>App (SDK)                                   Device (firmware), AP "&lt;PREFIX&gt;-&lt;serial&gt;"
+  | 2. join AP (WPA2, "password"), DHCP ---------&gt;| gateway e.g. 192.168.4.1, port 8080
+  | 3. GET  /wifi-manager -----------------------&gt;| scan Wifi
+  |&lt;-------- 200 {"status":"ok","results":[..]} --|
+  | 4. POST /wifi-manager {setup fields} --------&gt;| join Wifi (AP stays on)
+  |&lt;------------------ 200 {"status":"connected"} |
+  |    POST /wifi-manager (same body, every 0.5 s)| register with BuddyOS
+  |&lt;------------ 200 {"status":"connected"} ...   |
+  |&lt;------------- 200 {"id":123,"device_id":".."} |
+  |    POST /wifi-manager/turn-off --------------&gt;| answer, then turn the AP off
+  |    {"action":"turn_off"}                      |</pre>
+
+<h3 id="ap-1">Step 1 · Access point</h3>
+<ul><li>In setup mode, start a Wifi access point (2.4 GHz) with SSID <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code> (same name rules as BLE, at most 32 bytes).</li>
+<li>Security WPA2-PSK, password <code>password</code> by default (an app can pass another one, so keep it configurable per product).</li>
+<li>Run a DHCP server. The device is the gateway (DHCP option 3, router), for example <code>192.168.4.1</code>. The app sends every request to <code>http://&lt;gateway&gt;:8080</code>.</li>
+<li>No internet is needed on the AP (Android may show "no internet": the SDK handles it).</li></ul>
+
+<h3 id="ap-2">Step 2 · Connect</h3>
+<ul><li>The phone joins the AP (on Android 10+ the user approves a system dialog), gets an address by DHCP and reads the gateway address.</li>
+<li>Run an HTTP/1.1 server on port <b>8080</b> of the gateway address, cleartext (no TLS). Requests and answers are JSON, <code>Content-Type: application/json; charset=utf-8</code>, with <code>Content-Length</code>.</li>
+<li>There is no AES authentication in this method: the AP password protects it.</li></ul>
+
+<h3 id="ap-3">Step 3 · Wifi list</h3>
+<p><code>GET /wifi-manager</code> → <code>200</code> with the same JSON as over BLE (step 3b), in one HTTP body:</p>
+<pre>{<span class="s">"status"</span>:<span class="s">"ok"</span>,<span class="s">"results"</span>:[
+  {<span class="s">"ssid"</span>:<span class="s">"HomeWifi"</span>,<span class="s">"signal"</span>:-42,<span class="s">"public"</span>:false},
+  {<span class="s">"ssid"</span>:<span class="s">"Cafe Free"</span>,<span class="s">"signal"</span>:-71,<span class="s">"public"</span>:true}
+]}</pre>
+<ul><li>Scan while the AP stays on (AP + station mode). Answer within 10 s.</li>
+<li>Error: an HTTP code other than 2xx, or a body that is not a Wifi list: the app reports <code>WIFI_LIST_FAILED</code> and may ask again.</li></ul>
+
+<h3 id="ap-4">Step 4 · Setup</h3>
+<p><code>POST /wifi-manager</code> with the setup fields <b>flat</b> (no <code>params</code> wrapper): same fields as over BLE (<a href="#fields">Setup fields</a>).</p>
+<pre>{
+  <span class="s">"ssid"</span>: <span class="s">"HomeWifi"</span>,
+  <span class="s">"password"</span>: <span class="s">"s3cret-pass"</span>,
+  <span class="s">"serial_number"</span>: <span class="s">"ACME-esp32s3-a1b2c3d4e5f6"</span>,
+  <span class="s">"environment"</span>: <span class="s">"staging"</span>,
+  <span class="s">"mqtt_url"</span>: <span class="s">"mqtts://mqtt-sg.buddyos.ai:1883"</span>,
+  <span class="s">"mqtt_token"</span>: <span class="s">"eyJhbGciOiJIUzI1NiIs..."</span>,
+  <span class="s">"application_id"</span>: <span class="s">"0b7e..."</span>,
+  <span class="s">"access_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"refresh_token"</span>: <span class="s">"eyJhbGci..."</span>,
+  <span class="s">"expires_at"</span>: <span class="s">"2026-12-09T13:00:00Z"</span>,
+  <span class="s">"voice_url"</span>: <span class="s">"wss://.../v1/device/voice/stream"</span>,
+  <span class="s">"language"</span>: <span class="s">"en-us"</span>,
+  <span class="s">"timezone"</span>: <span class="s">"Asia/Ho_Chi_Minh"</span>,
+  <span class="s">"date_time"</span>: <span class="s">"2026.12.09-10:22:23"</span>
+}</pre>
+<ol><li><b>Keep the AP on</b> while joining the home Wifi (AP + station at the same time): the app keeps talking to the device through the AP until the end.</li>
+<li>Answer the first POST when the Wifi join result is known: <code>200 {"status":"connected"}</code>, or an error.</li>
+<li>Then register with BuddyOS. Meanwhile the app sends the <b>same POST again every 0.5 s</b>. Repeated identical POSTs must not restart the Wifi join: answer the current state, <code>{"status":"connected"}</code> while registering, then <code>200 {"id":123,"device_id":"ACME-esp32s3-a1b2c3d4e5f6"}</code>.</li>
+<li>Error: <code>200 {"status":"failed","code":10002}</code> (or an HTTP error code with the body <code>{"code":10002}</code>).</li>
+<li>Then the app sends <code>POST /wifi-manager/turn-off</code> with <code>{"action":"turn_off"}</code>. Answer <code>200 {}</code>, then turn the AP off (the app waits 2 s and leaves the AP network).</li></ol>
+<p>The same 3 answers as BLE are understood, the whole step must finish within 60 s, and the change-Wifi flow is the same (the app stops after <code>connected</code>).</p>
+
+<h2 id="fields">Setup fields</h2>
+<p>The app sends all these fields in step 4 (BLE: inside <code>params</code>; AP: flat). They are all needed by the device to join the Wifi and connect to BuddyOS: treat them as required. The values come from the BuddyOS device onboarding (tokens, MQTT, voice) and from the user (Wifi).</p>
+<table>
+<tr><th>Field</th><th>Type / format</th><th>Example</th><th>Meaning</th></tr>
+<tr><td><code>ssid</code></td><td>string</td><td><code>HomeWifi</code></td><td>Wifi network chosen by the user. Missing: error 10001.</td></tr>
+<tr><td><code>password</code></td><td>string</td><td><code>s3cret-pass</code></td><td>Password of <code>ssid</code>, <code>""</code> for an open network.</td></tr>
+<tr><td><code>serial_number</code></td><td>string</td><td><code>ACME-esp32s3-a1b2c3d4e5f6</code></td><td>Serial number of the device (its name), as known by BuddyOS.</td></tr>
+<tr><td><code>environment</code></td><td>string</td><td><code>staging</code></td><td>BuddyOS environment (<code>staging</code>, <code>production</code>…).</td></tr>
+<tr><td><code>mqtt_url</code></td><td>string, URL</td><td><code>mqtts://mqtt-sg.buddyos.ai:1883</code></td><td>MQTT server of BuddyOS.</td></tr>
+<tr><td><code>mqtt_token</code></td><td>string</td><td><code>eyJhbGciOiJIUzI1NiIs…</code></td><td>Token for the MQTT connection.</td></tr>
+<tr><td><code>application_id</code></td><td>string</td><td><code>0b7e…</code></td><td>BuddyOS application id.</td></tr>
+<tr><td><code>access_token</code></td><td>string</td><td><code>eyJhbGci…</code></td><td>Device access token for the BuddyOS API. Missing: error 10003.</td></tr>
+<tr><td><code>refresh_token</code></td><td>string</td><td><code>eyJhbGci…</code></td><td>Gets a new access token before <code>expires_at</code> (see BuddyOS docs).</td></tr>
+<tr><td><code>expires_at</code></td><td>string, ISO-8601 UTC</td><td><code>2026-12-09T13:00:00Z</code></td><td>Expiry time of <code>access_token</code>.</td></tr>
+<tr><td><code>voice_url</code></td><td>string, URL</td><td><code>wss://…/v1/device/voice/stream</code></td><td>Voice stream server.</td></tr>
+<tr><td><code>language</code></td><td>string, language tag</td><td><code>en-us</code></td><td>Language of the device, case-insensitive (<code>en-us</code>, <code>vi-VN</code>…).</td></tr>
+<tr><td><code>timezone</code></td><td>string, IANA time zone</td><td><code>Asia/Ho_Chi_Minh</code></td><td>Time zone of the device.</td></tr>
+<tr><td><code>date_time</code></td><td>string <code>yyyy.MM.dd-HH:mm:ss</code></td><td><code>2026.12.09-10:22:23</code></td><td>Current local time of <code>timezone</code>, to set the clock before TLS.</td></tr>
+</table>
+<ul><li><b>Ignore unknown fields</b>: newer apps may send more fields.</li>
+<li>Strings are UTF-8 JSON strings: decode escapes (<code>\"</code>, <code>\\</code>, <code>\uXXXX</code>). An SSID can contain spaces, quotes or non-Latin characters.</li>
+<li>Never write the password or the tokens to a log or a debug UART in production.</li></ul>
+
+<h2 id="errors">Device error codes</h2>
+<p>Report failures of step 4 with <code>{"status":"failed","code":&lt;code&gt;}</code>. The app shows the code to the user and in its logs (<code>OlliDeviceErrorCode</code> in the app).</p>
+<table>
+<tr><th>Code</th><th>Name in the app</th><th>Send it when</th><th>App result</th></tr>
+<tr><td><code>10001</code></td><td>WIFI_MISSED_SSID</td><td><code>ssid</code> missing or empty</td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10002</code></td><td>WIFI_WRONG_PASSWORD</td><td>Wifi authentication failed (wrong password)</td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10003</code></td><td>SERVER_MISSED_ACCESS_TOKEN</td><td><code>access_token</code> missing or empty</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+<tr><td><code>10004</code></td><td>WIFI_NOT_FOUND</td><td><code>ssid</code> not found by the device</td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10005</code></td><td>SERVER_REGISTER_DEVICE_FAILED</td><td>The BuddyOS server refused the registration (for example invalid or expired token)</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+<tr><td><code>10006</code></td><td>WIFI_CONNECT_INTERNET_FAILED</td><td>Joined the Wifi but no internet (no IP / DNS / route)</td><td>DEVICE_WIFI_CONNECT_FAILED</td></tr>
+<tr><td><code>10007</code></td><td>ERROR_DEFAULT</td><td>Any other error (another required field missing, bad format, not authenticated…)</td><td>SETUP_FAILED</td></tr>
+<tr><td><code>10008</code></td><td>SERVER_UNREACHABLE</td><td>Internet OK but the BuddyOS server (MQTT / API) cannot be reached</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+<tr><td><code>10009</code></td><td>SERVER_REGISTER_DEVICE_TIMEOUT</td><td>The registration did not finish in time</td><td>DEVICE_SERVER_REGISTER_FAILED</td></tr>
+</table>
+<p>Send the most precise code. After an error stay in setup mode and accept a new step 4 (the user may correct the Wifi password).</p>
+
+<h2 id="timing">Timeouts</h2>
+<table>
+<tr><th>Step</th><th>Bluetooth</th><th>Wifi AP</th><th>What the device must do in time</th></tr>
+<tr><td>1. Scan</td><td>5 s</td><td>15 s</td><td>Be advertising / broadcasting the AP</td></tr>
+<tr><td>2. Connect</td><td>10 s</td><td>10 s (Android 11+), 50 s (older)</td><td>Accept the connection / DHCP</td></tr>
+<tr><td>3. Wifi list</td><td>10 s</td><td>10 s</td><td>BLE: authentication + scan + answer. AP: answer the GET</td></tr>
+<tr><td>4. Setup</td><td>60 s</td><td>60 s</td><td>Join Wifi + register, send the final answer</td></tr>
+</table>
+<p>Default values of the SDK for each attempt; an app can change them and retry. Answer well before these limits.</p>
+
+<h2 id="testing">Testing & logs</h2>
+<ul><li>Test with the Olli sample app (ask Olli for it): it runs the 4 steps with both methods and shows a detailed log (<b>Share</b> sends it as a text file).</li>
+<li>Bluetooth authentication: the log shows <code>Auth 1/4</code> (enable notifications) … <code>Auth 4/4</code> (read and check). A failure says why: no notification before the timeout (the device did not decrypt the request: other AES key / IV or authPass), <code>cannot be decrypted</code> (other key / IV), <code>authPass does not match</code>, <code>answered number X, expected Y</code>.</li>
+<li>Step 4: the log shows <code>Setup data sent: …</code> (tokens replaced by their length) and every answer of the device, for example <code>Device answer: {"status":"connected"}</code>.</li>
+<li>Check your AES code with the test vector above before testing with the real key.</li></ul>
+
+<h2 id="checklist">Checklist</h2>
+<ol><li>Name <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code> (BLE Complete Local Name / AP SSID).</li><li>GATT service + AUTH (read/write/notify), SCAN_WIFI and CONNECT_WIFI (write/notify), with CCCD.</li><li>MTU accepted; notifications of at most MTU − 3 bytes; incoming packets concatenated.</li><li>AUTH: AES-256-CBC PKCS#7, check authPass, set the value <code>random + 1</code>, then notify.</li><li>Scan and setup refused before authentication (BLE).</li><li>Wifi list JSON starting with <code>{"status":</code>, <code>ssid</code> / <code>signal</code> / <code>public</code>; <code>{}</code> on error.</li><li>Setup: all fields read, unknown fields ignored, only <code>connected</code> / <code>id</code> / <code>failed + code</code> answers.</li><li>AP: port 8080, <code>GET</code> / <code>POST /wifi-manager</code>, repeated POSTs idempotent, AP kept on until <code>/turn-off</code>.</li><li>Error codes 10001–10009 as in the table; a new step 4 accepted after an error.</li><li>No secret (authPass, AES key / IV, Wifi password, tokens) in logs.</li></ol>
+
+<footer>Olli Device Setup SDK · Firmware guide · Closed source, proprietary.</footer>
+
+</main>
+</div>
+<script>
+// Tabs Kotlin / Java
+document.querySelectorAll('.tabs').forEach(function (t) {
+  var btns = t.querySelectorAll('.bar button'), pres = t.querySelectorAll(':scope > pre');
+  btns.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (x, j) { x.classList.toggle('on', i === j); pres[j].hidden = i !== j; });
+    });
+  });
+});
+// Copy buttons
+document.querySelectorAll('pre').forEach(function (p) {
+  var b = document.createElement('button');
+  b.className = 'copy'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    var txt = p.innerText.replace(/Copy$|Copied$/, '').trimEnd();
+    navigator.clipboard.writeText(txt).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1200); });
+  });
+  p.appendChild(b);
+});
+// Sidebar filter
+var links = Array.from(document.querySelectorAll('#toc a')), groups = Array.from(document.querySelectorAll('#toc .grp'));
+document.getElementById('filter').addEventListener('input', function (e) {
+  var q = e.target.value.trim().toLowerCase();
+  if (!q) { links.forEach(function (a) { a.style.display = ''; }); groups.forEach(function (g) { g.style.display = ''; }); return; }
+  links.forEach(function (a) { a.style.display = a.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
+  groups.forEach(function (g) { g.style.display = 'none'; });
+  // Error constants: jump to the error tables
+  if (/^[a-z_]+$/.test(q) && q.indexOf('_') >= 0 || q === 'busy' || q === 'cancelled' || q === 'unknown') {
+    links.forEach(function (a) { if (a.hash === '#OlliErrorCode' || a.hash === '#OlliDeviceErrorCode') a.style.display = ''; });
+  }
+});
+// Active link on scroll
+var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+var spy = new IntersectionObserver(function (entries) {
+  entries.forEach(function (en) {
+    if (!en.isIntersecting) return;
+    links.forEach(function (a) { a.classList.toggle('active', a.hash.slice(1) === en.target.id); });
+  });
+}, { rootMargin: '0px 0px -75% 0px' });
+targets.forEach(function (t) { if (t) spy.observe(t); });
+// Close mobile menu after navigation
+links.forEach(function (a) { a.addEventListener('click', function () { document.querySelector('nav.side').classList.remove('open'); }); });
+</script>
+</body>
+</html>
