@@ -4,7 +4,7 @@ Web version: [English](https://olli-ai.github.io/olli-device-firmware-guide/) ·
 
 What the device firmware must do so that a mobile app using the Olli Device Setup SDK can set it up: two methods, 4 steps each, with every message, format, timing and error code the app expects.
 
-SDK v1.1.1 [BuddyOS · Device onboarding](https://www.staging.platform.buddyos.ai/docs/device-onboarding)
+SDK v1.2.0 [BuddyOS · Device onboarding](https://www.staging.platform.buddyos.ai/docs/device-onboarding)
 
 ## Overview
 
@@ -31,11 +31,11 @@ The firmware needs these values. They are the same for all devices of an organiz
 | authUuid | `…e2` | BLE characteristic AUTH | BuddyOS |
 | scanWifiUuid | `…e1` | BLE characteristic SCAN_WIFI | BuddyOS |
 | connectWifiUuid | `…e3` | BLE characteristic CONNECT_WIFI | BuddyOS |
-| AES_KEY | 32 ASCII characters | BLE authentication (AES-256 key) | Olli, sent directly to the firmware developer |
-| AES_IV | 16 bytes | BLE authentication (AES IV) | Olli, sent directly to the firmware developer |
+| AES_KEY | 32 ASCII characters | BLE authentication (AES-256 key) | BuddyOS (`aes_key`) |
+| AES_IV | 16 bytes, written as 32 hex digits | BLE authentication (AES IV) | BuddyOS (`aes_iv`) |
 | AP password | `password` | Wifi AP (method 2), default | Fixed default |
 
-> **Important:** The app gets PREFIX, authPass and the 4 UUIDs from BuddyOS for the organization and passes them to the SDK (`OlliBleConfig`). They must be exactly the same in the firmware. Never publish authPass, AES_KEY or AES_IV (not in a public repository, not in logs).
+> **Important:** The app gets PREFIX, authPass, the 4 UUIDs, AES_KEY and AES_IV from BuddyOS for the organization (`GET /api/organizations/{code}/device-setup`: `aes_key`, `aes_iv`) and passes them to the SDK (`OlliBleConfig`, `aesKey` / `aesIv` since SDK 1.2.0). They must be exactly the same in the firmware. In the firmware, AES_IV is the 16 bytes (decode the 32 hex digits once), AES_KEY the 32 ASCII characters as bytes. Never publish authPass, AES_KEY or AES_IV (not in a public repository, not in logs).
 
 ## Device name
 
@@ -150,7 +150,7 @@ Check: printf '4821-my-auth-pass' | openssl enc -aes-256-cbc \
 
 ```
 // Pseudo-code (C). aes_cbc_decrypt / aes_cbc_encrypt: AES-256-CBC, PKCS#7 padding,
-// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV received from Olli).
+// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV of your organization, from BuddyOS).
 static uint8_t auth_buf[64]; static size_t auth_len = 0;
 static bool authenticated = false;            // reset on every new BLE connection
 

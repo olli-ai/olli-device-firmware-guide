@@ -98,7 +98,7 @@ footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px s
 <div class="layout">
 <nav class="side">
   <div class="brand">Olli Device Setup SDK</div>
-  <div class="ver">Firmware guide · SDK v1.1.1</div>
+  <div class="ver">Firmware guide · SDK v1.2.0</div>
   <div class="lang"><a class="on" href="index.html">English</a><a href="vi.html">Tiếng Việt</a><a href="zh-CN.html">简体中文</a></div>
   <input id="filter" type="search" placeholder="Search… (e.g. AUTH, 10002)">
   <div id="toc">
@@ -130,7 +130,7 @@ footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px s
 <h1>Firmware guide – setting up a device with the Olli SDK</h1>
 <p class="lead">What the device firmware must do so that a mobile app using the Olli Device Setup SDK can set it up: two methods, 4 steps each, with every message, format, timing and error code the app expects.</p>
 <div class="meta">
-  <span>SDK v1.1.1</span>
+  <span>SDK v1.2.0</span>
   <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">BuddyOS · Device onboarding</a>
 </div>
 
@@ -153,11 +153,11 @@ footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px s
 <tr><td>authUuid</td><td><code>…e2</code></td><td>BLE characteristic AUTH</td><td>BuddyOS</td></tr>
 <tr><td>scanWifiUuid</td><td><code>…e1</code></td><td>BLE characteristic SCAN_WIFI</td><td>BuddyOS</td></tr>
 <tr><td>connectWifiUuid</td><td><code>…e3</code></td><td>BLE characteristic CONNECT_WIFI</td><td>BuddyOS</td></tr>
-<tr><td>AES_KEY</td><td>32 ASCII characters</td><td>BLE authentication (AES-256 key)</td><td>Olli, sent directly to the firmware developer</td></tr>
-<tr><td>AES_IV</td><td>16 bytes</td><td>BLE authentication (AES IV)</td><td>Olli, sent directly to the firmware developer</td></tr>
+<tr><td>AES_KEY</td><td>32 ASCII characters</td><td>BLE authentication (AES-256 key)</td><td>BuddyOS (<code>aes_key</code>)</td></tr>
+<tr><td>AES_IV</td><td>16 bytes, written as 32 hex digits</td><td>BLE authentication (AES IV)</td><td>BuddyOS (<code>aes_iv</code>)</td></tr>
 <tr><td>AP password</td><td><code>password</code></td><td>Wifi AP (method 2), default</td><td>Fixed default</td></tr>
 </table>
-<div class="warn">The app gets PREFIX, authPass and the 4 UUIDs from BuddyOS for the organization and passes them to the SDK (<code>OlliBleConfig</code>). They must be exactly the same in the firmware. Never publish authPass, AES_KEY or AES_IV (not in a public repository, not in logs).</div>
+<div class="warn">The app gets PREFIX, authPass, the 4 UUIDs, AES_KEY and AES_IV from BuddyOS for the organization (<code>GET /api/organizations/{code}/device-setup</code>: <code>aes_key</code>, <code>aes_iv</code>) and passes them to the SDK (<code>OlliBleConfig</code>, <code>aesKey</code> / <code>aesIv</code> since SDK 1.2.0). They must be exactly the same in the firmware. In the firmware, AES_IV is the 16 bytes (decode the 32 hex digits once), AES_KEY the 32 ASCII characters as bytes. Never publish authPass, AES_KEY or AES_IV (not in a public repository, not in logs).</div>
 
 <h2 id="naming">Device name</h2>
 <p>With both methods the device is found by its name: <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code>, for example <code>ACME-esp32s3-a1b2c3d4e5f6</code>.</p>
@@ -249,7 +249,7 @@ Check: printf '4821-my-auth-pass' | openssl enc -aes-256-cbc \
         -K 3031323334353637383961626364656630313233343536373839616263646566 \
         -iv 000102030405060708090a0b0c0d0e0f | xxd -p</pre>
 <pre>// Pseudo-code (C). aes_cbc_decrypt / aes_cbc_encrypt: AES-256-CBC, PKCS#7 padding,
-// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV received from Olli).
+// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV of your organization, from BuddyOS).
 static uint8_t auth_buf[64]; static size_t auth_len = 0;
 static bool authenticated = false;            // reset on every new BLE connection
 

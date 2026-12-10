@@ -98,7 +98,7 @@ footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px s
 <div class="layout">
 <nav class="side">
   <div class="brand">Olli Device Setup SDK</div>
-  <div class="ver">Hướng dẫn firmware · SDK v1.1.1</div>
+  <div class="ver">Hướng dẫn firmware · SDK v1.2.0</div>
   <div class="lang"><a href="index.html">English</a><a class="on" href="vi.html">Tiếng Việt</a><a href="zh-CN.html">简体中文</a></div>
   <input id="filter" type="search" placeholder="Tìm… (vd. AUTH, 10002)">
   <div id="toc">
@@ -130,7 +130,7 @@ footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px s
 <h1>Hướng dẫn firmware – cài đặt thiết bị với Olli SDK</h1>
 <p class="lead">Những gì firmware của thiết bị phải làm để app dùng Olli Device Setup SDK cài đặt được thiết bị: hai cách, mỗi cách 4 bước, kèm mọi bản tin, định dạng, thời gian và mã lỗi mà app chờ.</p>
 <div class="meta">
-  <span>SDK v1.1.1</span>
+  <span>SDK v1.2.0</span>
   <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">BuddyOS · Device onboarding</a>
 </div>
 
@@ -153,11 +153,11 @@ footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px s
 <tr><td>authUuid</td><td><code>…e2</code></td><td>Characteristic AUTH</td><td>BuddyOS</td></tr>
 <tr><td>scanWifiUuid</td><td><code>…e1</code></td><td>Characteristic SCAN_WIFI</td><td>BuddyOS</td></tr>
 <tr><td>connectWifiUuid</td><td><code>…e3</code></td><td>Characteristic CONNECT_WIFI</td><td>BuddyOS</td></tr>
-<tr><td>AES_KEY</td><td>32 ký tự ASCII</td><td>Xác thực BLE (key AES-256)</td><td>Olli gửi trực tiếp cho developer firmware</td></tr>
-<tr><td>AES_IV</td><td>16 byte</td><td>Xác thực BLE (IV của AES)</td><td>Olli gửi trực tiếp cho developer firmware</td></tr>
+<tr><td>AES_KEY</td><td>32 ký tự ASCII</td><td>Xác thực BLE (key AES-256)</td><td>BuddyOS (<code>aes_key</code>)</td></tr>
+<tr><td>AES_IV</td><td>16 byte, viết thành 32 chữ số hex</td><td>Xác thực BLE (IV của AES)</td><td>BuddyOS (<code>aes_iv</code>)</td></tr>
 <tr><td>Mật khẩu AP</td><td><code>password</code></td><td>Wifi AP (cách 2), mặc định</td><td>Mặc định cố định</td></tr>
 </table>
-<div class="warn">App lấy PREFIX, authPass và 4 UUID từ BuddyOS theo organization rồi truyền vào SDK (<code>OlliBleConfig</code>). Trong firmware phải dùng đúng y hệt các giá trị này. Không bao giờ công khai authPass, AES_KEY hay AES_IV (không đưa lên repo public, không ghi log).</div>
+<div class="warn">App lấy PREFIX, authPass, 4 UUID, AES_KEY và AES_IV từ BuddyOS theo organization (<code>GET /api/organizations/{code}/device-setup</code>: <code>aes_key</code>, <code>aes_iv</code>) rồi truyền vào SDK (<code>OlliBleConfig</code>, <code>aesKey</code> / <code>aesIv</code> từ SDK 1.2.0). Trong firmware phải dùng đúng y hệt các giá trị này. Trong firmware, AES_IV là 16 byte (giải mã 32 chữ số hex một lần), AES_KEY là 32 ký tự ASCII dạng byte. Không bao giờ công khai authPass, AES_KEY hay AES_IV (không đưa lên repo public, không ghi log).</div>
 
 <h2 id="naming">Tên thiết bị</h2>
 <p>Ở cả hai cách, thiết bị được tìm theo tên: <code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code>, ví dụ <code>ACME-esp32s3-a1b2c3d4e5f6</code>.</p>
@@ -249,7 +249,7 @@ Check: printf '4821-my-auth-pass' | openssl enc -aes-256-cbc \
         -K 3031323334353637383961626364656630313233343536373839616263646566 \
         -iv 000102030405060708090a0b0c0d0e0f | xxd -p</pre>
 <pre>// Pseudo-code (C). aes_cbc_decrypt / aes_cbc_encrypt: AES-256-CBC, PKCS#7 padding,
-// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV received from Olli).
+// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV of your organization, from BuddyOS).
 static uint8_t auth_buf[64]; static size_t auth_len = 0;
 static bool authenticated = false;            // reset on every new BLE connection
 

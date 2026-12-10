@@ -98,7 +98,7 @@ footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px s
 <div class="layout">
 <nav class="side">
   <div class="brand">Olli Device Setup SDK</div>
-  <div class="ver">固件指南 · SDK v1.1.1</div>
+  <div class="ver">固件指南 · SDK v1.2.0</div>
   <div class="lang"><a href="index.html">English</a><a href="vi.html">Tiếng Việt</a><a class="on" href="zh-CN.html">简体中文</a></div>
   <input id="filter" type="search" placeholder="搜索…（如 AUTH、10002）">
   <div id="toc">
@@ -130,7 +130,7 @@ footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px s
 <h1>固件指南 – 使用 Olli SDK 配置设备</h1>
 <p class="lead">为了让使用 Olli Device Setup SDK 的移动应用能够配置设备，设备固件需要实现的内容：两种方式，每种 4 个步骤，包含应用期望的所有消息、格式、时间和错误码。</p>
 <div class="meta">
-  <span>SDK v1.1.1</span>
+  <span>SDK v1.2.0</span>
   <a href="https://www.staging.platform.buddyos.ai/docs/device-onboarding">BuddyOS · Device onboarding</a>
 </div>
 
@@ -153,11 +153,11 @@ footer { margin-top: 80px; color: var(--fg2); font-size: 13px; border-top: 1px s
 <tr><td>authUuid</td><td><code>…e2</code></td><td>特征 AUTH</td><td>BuddyOS</td></tr>
 <tr><td>scanWifiUuid</td><td><code>…e1</code></td><td>特征 SCAN_WIFI</td><td>BuddyOS</td></tr>
 <tr><td>connectWifiUuid</td><td><code>…e3</code></td><td>特征 CONNECT_WIFI</td><td>BuddyOS</td></tr>
-<tr><td>AES_KEY</td><td>32 个 ASCII 字符</td><td>BLE 认证（AES-256 密钥）</td><td>由 Olli 直接发送给固件开发者</td></tr>
-<tr><td>AES_IV</td><td>16 字节</td><td>BLE 认证（AES IV）</td><td>由 Olli 直接发送给固件开发者</td></tr>
+<tr><td>AES_KEY</td><td>32 个 ASCII 字符</td><td>BLE 认证（AES-256 密钥）</td><td>BuddyOS（<code>aes_key</code>）</td></tr>
+<tr><td>AES_IV</td><td>16 字节，写成 32 位十六进制</td><td>BLE 认证（AES IV）</td><td>BuddyOS（<code>aes_iv</code>）</td></tr>
 <tr><td>AP 密码</td><td><code>password</code></td><td>Wi-Fi 热点（方式 2），默认值</td><td>固定默认值</td></tr>
 </table>
-<div class="warn">应用从 BuddyOS 获取该组织的 PREFIX、authPass 和 4 个 UUID，并传给 SDK（<code>OlliBleConfig</code>）。固件中必须使用完全相同的值。切勿公开 authPass、AES_KEY 或 AES_IV（不要放入公开仓库，不要写入日志）。</div>
+<div class="warn">应用从 BuddyOS 获取该组织的 PREFIX、authPass、4 个 UUID、AES_KEY 和 AES_IV（<code>GET /api/organizations/{code}/device-setup</code>：<code>aes_key</code>、<code>aes_iv</code>），并传给 SDK（<code>OlliBleConfig</code>，SDK 1.2.0 起为 <code>aesKey</code> / <code>aesIv</code>）。固件中必须使用完全相同的值。固件中 AES_IV 为 16 字节（将 32 位十六进制解码一次），AES_KEY 为 32 个 ASCII 字符的字节。切勿公开 authPass、AES_KEY 或 AES_IV（不要放入公开仓库，不要写入日志）。</div>
 
 <h2 id="naming">设备名称</h2>
 <p>两种方式都按名称查找设备：<code>&lt;PREFIX&gt;-&lt;serial_number&gt;</code>，例如 <code>ACME-esp32s3-a1b2c3d4e5f6</code>。</p>
@@ -249,7 +249,7 @@ Check: printf '4821-my-auth-pass' | openssl enc -aes-256-cbc \
         -K 3031323334353637383961626364656630313233343536373839616263646566 \
         -iv 000102030405060708090a0b0c0d0e0f | xxd -p</pre>
 <pre>// Pseudo-code (C). aes_cbc_decrypt / aes_cbc_encrypt: AES-256-CBC, PKCS#7 padding,
-// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV received from Olli).
+// key = 32 bytes, iv = 16 bytes (AES_KEY / AES_IV of your organization, from BuddyOS).
 static uint8_t auth_buf[64]; static size_t auth_len = 0;
 static bool authenticated = false;            // reset on every new BLE connection
 
